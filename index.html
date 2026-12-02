@@ -301,14 +301,16 @@
 
   /* 电子绘本翻页器 */
   .reader{background:#fff;border:2px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:var(--shadow)}
-  .reader-stage{position:relative;background:#2F2A24;display:grid;place-items:center;min-height:340px;padding:18px 70px}
-  .reader-stage img{max-width:100%;max-height:480px;width:auto;display:block;border-radius:8px;box-shadow:0 12px 28px rgba(0,0,0,.4);background:#fff}
+  .reader-stage{position:relative;background:#2F2A24;display:grid;place-items:center;min-height:340px;padding:18px 70px;touch-action:pan-y}
+  .reader-stage img{max-width:100%;max-height:480px;width:auto;display:block;border-radius:8px;box-shadow:0 12px 28px rgba(0,0,0,.4);background:#fff;cursor:pointer}
   .reader-nav{
-    position:absolute;top:50%;transform:translateY(-50%);z-index:2;
-    width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.92);
-    font-size:26px;font-weight:800;color:#4A4038;display:grid;place-items:center;
+    position:absolute;top:50%;transform:translateY(-50%);z-index:3;
+    width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.96);
+    font-size:30px;font-weight:800;color:#4A4038;display:grid;place-items:center;
     box-shadow:0 4px 12px rgba(0,0,0,.25);transition:.16s;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;
   }
+  .reader-nav:active{background:#FFD79A;transform:translateY(-50%) scale(1.08)}
   .reader-nav:hover{background:#fff;transform:translateY(-50%) scale(1.1)}
   .reader-nav.prev{left:14px}
   .reader-nav.next{right:14px}
@@ -1050,24 +1052,24 @@ function renderDetail(){
     let pageIdx=0;
     const sp=el("div","section");
     sp.innerHTML=`
-      <div class="sec-head"><div class="num">${++secNo}</div><h3>📖 电子绘本 · 一起翻页</h3><div class="hint">共 ${b.pages.length} 页 · 点句子可跟读</div></div>
-      <p class="sec-sub">图片来自绘本赏析，配好每页的英文原句和中文。翻到新的一页会自动读一遍，也可以用键盘 ← → 翻页。</p>
+      <div class="sec-head"><div class="num">${++secNo}</div><h3>📖 电子绘本 · 一起翻页</h3><div class="hint">共 ${b.pages.length} 页 · 多种方式翻页</div></div>
+      <p class="sec-sub">图片来自绘本赏析，配好每页的英文原句和中文。翻到新的一页会自动读一遍：点左右箭头、直接点图片、手机上左右滑动，或用键盘 ← → 都能翻页。</p>
       <div class="reader">
-        <div class="reader-stage">
-          <button class="reader-nav prev" id="rPrev" aria-label="上一页">‹</button>
-          <img id="pageImg" alt="绘本第 1 页">
-          <button class="reader-nav next" id="rNext" aria-label="下一页">›</button>
+        <div class="reader-stage" id="readerStage">
+          <button type="button" class="reader-nav prev" id="rPrev" aria-label="上一页">‹</button>
+          <img id="pageImg" alt="绘本第 1 页" draggable="false">
+          <button type="button" class="reader-nav next" id="rNext" aria-label="下一页">›</button>
         </div>
         <div class="reader-caption">
           <div class="reader-en" id="pageEn"></div>
           <div class="reader-zh" id="pageZh"></div>
-          <button class="btn btn-blue btn-sm" id="pageSpeak">🔊 听这一页</button>
+          <button type="button" class="btn btn-blue btn-sm" id="pageSpeak">🔊 听这一页</button>
         </div>
         <div class="reader-bar">
-          <button id="pagePrev">← 上一页</button>
+          <button type="button" id="pagePrev">← 上一页</button>
           <div class="page-dots" id="pageDots"></div>
           <span class="reader-idx" id="pageIdx"></span>
-          <button id="pageNext">下一页 →</button>
+          <button type="button" id="pageNext">下一页 →</button>
         </div>
         <div class="reader-note">图片与文字整理自 <a href="${b.pagesLink||(b.audio?b.audio.link:"#")}" target="_blank" rel="noopener">${esc(b.pagesSource||(b.audio?b.audio.source:"公众号"))} · 原文 ↗</a>，仅供个人学习使用</div>
       </div>`;
@@ -1095,15 +1097,32 @@ function renderDetail(){
       speakBtn.classList.toggle("hidden",!p.en);
       idxEl.textContent=(pageIdx+1)+" / "+b.pages.length+(p.tag?" · "+p.tag:"");
       [...dots.children].forEach((d,k)=>d.classList.toggle("on",k===pageIdx));
-      if(autoSpeak&&p.en) speak(p.en,.82);
+      if(autoSpeak&&p.en){ try{ speak(p.en,.82); }catch(_e){} }
     }
-    sp.querySelector("#rPrev").addEventListener("click",()=>go(pageIdx-1,true));
-    sp.querySelector("#rNext").addEventListener("click",()=>go(pageIdx+1,true));
-    sp.querySelector("#pagePrev").addEventListener("click",()=>go(pageIdx-1,true));
-    sp.querySelector("#pageNext").addEventListener("click",()=>go(pageIdx+1,true));
-    speakBtn.addEventListener("click",()=>{ const p=b.pages[pageIdx]; if(p.en) speak(p.en,.82); });
+    const flip=d=>go(pageIdx+d,true);
+    sp.querySelector("#rPrev").addEventListener("click",()=>flip(-1));
+    sp.querySelector("#rNext").addEventListener("click",()=>flip(1));
+    sp.querySelector("#pagePrev").addEventListener("click",()=>flip(-1));
+    sp.querySelector("#pageNext").addEventListener("click",()=>flip(1));
+    speakBtn.addEventListener("click",()=>{ const p=b.pages[pageIdx]; if(p.en){ try{ speak(p.en,.82); }catch(_e){} } });
+    /* 点图片任意位置翻到下一页（手机上最容易点） */
+    let swiped=false;
+    img.addEventListener("click",()=>{
+      if(swiped){ swiped=false; return; }
+      flip(1);
+    });
+    /* 触摸左右滑动翻页 */
+    const stage=sp.querySelector("#readerStage");
+    let sx=0,sy=0;
+    stage.addEventListener("touchstart",e=>{
+      const t=e.changedTouches[0]; sx=t.clientX; sy=t.clientY; swiped=false;
+    },{passive:true});
+    stage.addEventListener("touchend",e=>{
+      const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy;
+      if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)*1.2){ swiped=true; flip(dx<0?1:-1); }
+    },{passive:true});
     go(0,false);
-    readerGo=d=>go(pageIdx+d,true);
+    readerGo=flip;
   }
 
   /* --- 重点词汇 --- */
