@@ -107,6 +107,27 @@
   .btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.12)}
   .btn-primary{background:linear-gradient(140deg,#FFA84C,var(--orange));color:#fff}
   .btn-ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 rgba(90,70,40,.08)}
+  #listenBtn.listening{border-color:var(--orange);color:var(--orange);background:#FFF6EC}
+
+  /* 熏听悬浮条 */
+  .listen-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
+    display:none;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);
+    border-radius:999px;padding:10px 14px 10px 10px;box-shadow:0 10px 30px rgba(90,70,40,.18);
+    z-index:60;max-width:94vw}
+  .listen-bar.show{display:flex}
+  .listen-bar .lb-ico{width:40px;height:40px;border-radius:50%;flex:none;
+    background:linear-gradient(140deg,#FFA84C,var(--orange));display:flex;align-items:center;
+    justify-content:center;font-size:20px;animation:lbPulse 1.8s ease-in-out infinite}
+  .listen-bar.paused .lb-ico{animation:none;filter:grayscale(.5);opacity:.7}
+  @keyframes lbPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+  .listen-bar .lb-info{flex:1;min-width:0}
+  .listen-bar .lb-title{font-weight:800;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .listen-bar .lb-sub{font-size:12px;color:var(--muted);font-weight:700}
+  .listen-bar .lb-btn{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);
+    background:#fff;font-size:14px;cursor:pointer;flex:none;padding:0}
+  .listen-bar .lb-btn:active{transform:scale(.94)}
+  .listen-bar .lb-btn.close{color:#E8604C;border-color:#F3C6BF}
+
   .btn-blue{background:linear-gradient(140deg,#7BD0F0,var(--blue));color:#fff}
   .btn-sm{padding:10px 18px;font-size:15px;border-radius:14px}
 
@@ -475,6 +496,7 @@
         <div class="hero-actions">
           <button class="btn btn-primary" id="startBtn">📖 开始阅读</button>
           <button class="btn btn-ghost" id="randomBtn">🎲 随机一本</button>
+          <button class="btn btn-ghost" id="listenBtn">🎧 一键熏听</button>
         </div>
       </div>
       <div class="stack" aria-hidden="true">
@@ -491,10 +513,6 @@
         <h2>📚 绘本小书架</h2>
         <div class="desc">挑一本喜欢的，点开就能学单词、听句子</div>
       </div>
-      <div class="tabs">
-        <button class="tab active" data-unit="1">第一单元 · 4 本</button>
-        <button class="tab" data-unit="2">第二单元 · 4 本</button>
-      </div>
     </div>
     <div class="grid" id="bookGrid"></div>
 
@@ -507,7 +525,19 @@
         <div class="tip"><div class="n">🔁</div><b>同一本多读几次</b><p>每本对应 2 个课时，重复是启蒙阶段最有效的学习方式。读完记得点"标记已读"攒星星。</p></div>
       </div>
     </div>
-    <footer>绘本信息依据课程表整理 · 蓝思值（Lexile）仅供选书参考 · 建议使用 Chrome / Edge 打开以使用朗读功能</footer>
+    <footer>绘本信息依据课程表整理 · 建议使用 Chrome / Edge 打开以使用朗读功能</footer>
+
+    <div class="listen-bar" id="listenBar" aria-live="polite">
+      <div class="lb-ico">🎧</div>
+      <div class="lb-info">
+        <div class="lb-title" id="listenTitle"></div>
+        <div class="lb-sub" id="listenSub"></div>
+      </div>
+      <button type="button" class="lb-btn" id="listenPrev" title="上一本">⏮</button>
+      <button type="button" class="lb-btn" id="listenPlay" title="暂停 / 继续">⏸</button>
+      <button type="button" class="lb-btn" id="listenNext" title="下一本">⏭</button>
+      <button type="button" class="lb-btn close" id="listenStop" title="关闭熏听">✕</button>
+    </div>
   </section>
 
   <!-- ============ DETAIL ============ -->
@@ -845,6 +875,25 @@ const BOOKS = [
       ["go by boat / go by skis","坐船去 / 滑雪去","Go by boat. Go by skis."],
       ["It's not too far.","不太远啦。"],
       ["You're almost there!","你快到啦！"]
+    ],
+    audio:{
+      src:"assets/go-dog-go.mp3",
+      title:"《Go, Dog. Go!》整本绘本朗读（磁带版）",
+      source:"杨孟衡Jesse · 跟着绘本学英语",
+      duration:"6:24",
+      link:"https://mp.weixin.qq.com/s/mSXoJ9Co4MFCHcAiNJMJvA"
+    },
+    pages:[
+      {img:"assets/godoggo/p01.jpg", en:"Go, dogs. Go!", zh:"快去，狗狗们，快去！", tag:"出发啦"},
+      {img:"assets/godoggo/p02.jpg", en:"Go on skates or go by bike. Go by foot—run, skip, or hike!", zh:"踩着轮滑鞋去，或者骑自行车去；挪动你们的脚去——跑着，跳着，徒步去！", tag:"轮滑 · 骑车 · 跑跳"},
+      {img:"assets/godoggo/p03.jpg", en:"Go by scooter!", zh:"踩着滑板车去！", tag:"滑板车"},
+      {img:"assets/godoggo/p04.jpg", en:"Go by blimp,", zh:"乘飞船去，", tag:"大飞艇"},
+      {img:"assets/godoggo/p05.jpg", en:"by boat,", zh:"坐船去，", tag:"小船"},
+      {img:"assets/godoggo/p06.jpg", en:"by car. Go, dogs. Go! It's not too far!", zh:"开车去。快去，狗狗们，快去！那里不是很远！", tag:"开车 · 快到啦"},
+      {img:"assets/godoggo/p07.jpg", en:"Stop, dogs. Stop! The light is red.", zh:"停下，狗狗们，停下！红灯亮了。", tag:"红灯停"},
+      {img:"assets/godoggo/p08.jpg", en:"Go, dogs. Go! It's green ahead.", zh:"快去，狗狗们，快去！绿灯亮了向前冲。", tag:"绿灯行"},
+      {img:"assets/godoggo/p09.jpg", en:"You're almost there! Stop at that tree. Climb that ladder to...", zh:"你们就快到了！在那棵树前停下。爬上那架梯子，到达……", tag:"大树 · 爬梯子"},
+      {img:"assets/godoggo/p10.jpg", en:"a dog party!", zh:"一场狗狗派对！", tag:"狗狗派对"}
     ]
   },
   {
@@ -863,14 +912,33 @@ const BOOKS = [
     sents:[
       ["Today is Monday.","今天是星期一。"],
       ["Come and eat it up.","快来把它吃光光！"]
-    ]
+    ],
+    audio:{
+      src:"assets/today-is-monday.mp3",
+      title:"《Today is Monday》原版童谣跟唱",
+      source:"We培童 · 公众号音频",
+      duration:"2:29",
+      link:"https://mp.weixin.qq.com/s?__biz=MzI5MDg2NjI3OQ==&mid=2247490812&idx=2&sn=de8874cd1695e0af28be7f4a4c85a015&chksm=eddc17bbded6b9151e38a07bdb015686f94809fc65a8e63ab5f5e374a8404538b1fb7d61c041"
+    },
+    pages:[
+      {img:"assets/today-monday/p01.jpg", en:"Today Is Monday", zh:"《今天是星期一》 · 文·图 / 艾瑞·卡尔（Eric Carle）", tag:"书名页 · 摆好餐具"},
+      {img:"assets/today-monday/p02.jpg", en:"Today is Monday. Monday, string beans.", zh:"今天是星期一。星期一，吃四季豆！", tag:"星期一 · 四季豆"},
+      {img:"assets/today-monday/p03.jpg", en:"Tuesday, spaghetti.", zh:"星期二，吃意大利面！", tag:"星期二 · 意大利面"},
+      {img:"assets/today-monday/p04.jpg", en:"Wednesday, ZOOOP!", zh:"星期三，咻——把汤喝光光！", tag:"星期三 · 喝汤"},
+      {img:"assets/today-monday/p05.jpg", en:"Thursday, roast beef.", zh:"星期四，吃烤牛肉！", tag:"星期四 · 烤牛肉"},
+      {img:"assets/today-monday/p06.jpg", en:"Friday, fresh fish.", zh:"星期五，吃鲜鱼！", tag:"星期五 · 鲜鱼"},
+      {img:"assets/today-monday/p07.jpg", en:"Saturday, chicken.", zh:"星期六，吃鸡肉！", tag:"星期六 · 鸡肉"},
+      {img:"assets/today-monday/p08.jpg", en:"Sunday, ice cream.", zh:"星期日，吃冰淇淋！", tag:"星期日 · 冰淇淋"},
+      {img:"assets/today-monday/p09.jpg", en:"All you hungry children, come and eat it up!", zh:"所有肚子饿的孩子们，快来把它吃光光！", tag:"肚子饿了 · 一起开动"},
+      {img:"assets/today-monday/p10.jpg", en:"", zh:"一周七天的好吃的，全都被孩子们吃光光啦！", tag:"大聚餐 · 一周回顾"}
+    ],
+    pagesSource:"Eric Carle《Today Is Monday》原版绘本 PDF"
   }
 ];
 
 /* ============================================================
    状态 & 工具
    ============================================================ */
-let unit = 1;
 let current = null;          // 当前书对象
 let readSet = new Set(JSON.parse(localStorage.getItem("enPB_read") || "[]"));
 let soundOn = true;
@@ -909,7 +977,7 @@ function cleanSay(s){
    ============================================================ */
 function renderGrid(){
   const grid=$("#bookGrid"); grid.innerHTML="";
-  BOOKS.filter(b=>b.unit===unit).forEach((b,i)=>{
+  BOOKS.forEach((b,i)=>{
     const st=STRATEGIES[b.strategies[0]];
     const card=el("button","book-card");
     card.style.animationDelay=(i*0.07)+"s";
@@ -926,7 +994,6 @@ function renderGrid(){
         <div class="cn">${esc(b.cn)}</div>
         <div class="en">${esc(b.en)}</div>
         <div class="badges">
-          <span class="badge lex">📊 ${b.lex}</span>
           <span class="badge str">🧠 ${b.strategies.map(k=>STRATEGIES[k].name.split(" · ")[1]).join(" / ")}</span>
           <span class="badge">🔤 ${b.words.length} 词</span>
           ${b.audio?'<span class="badge" style="background:#E8F4FB;color:#2C83B4">🎧 音频</span>':''}
@@ -943,6 +1010,7 @@ function setHash(v){ try{ history.replaceState(null,"",v||location.pathname); }c
 function stopMedia(){
   const a=$("#bookAudio"); if(a) a.pause();
   window.speechSynthesis && window.speechSynthesis.cancel();
+  try{ listenAudio && listenAudio.pause(); }catch(e){}
   readerGo=null;
 }
 function showHome(){
@@ -963,7 +1031,7 @@ function openBook(id){
   $("#homeView").classList.add("hidden");
   $("#detailView").classList.remove("hidden");
   setHash("#book-"+id);
-  $("#crumb").textContent=`第${current.unit===1?"一":"二"}单元 / ${current.lesson} / ${current.en}`;
+  $("#crumb").textContent=`${current.lesson} / ${current.en}`;
   renderDetail();
   window.scrollTo({top:0,behavior:"instant"});
 }
@@ -984,7 +1052,6 @@ function renderDetail(){
       <div class="en-title">${esc(b.en)}</div>
       <div class="author">✍️ ${esc(b.author)} &nbsp;·&nbsp; ${b.lesson}</div>
       <div class="hero-badges">
-        <span class="badge lex">📊 蓝思值 ${b.lex}</span>
         <span class="badge">🔤 ${b.words.length} 个重点词</span>
         <span class="badge">💬 ${b.sents.length} 个句型</span>
         ${b.audio?'<span class="badge" style="background:#E8F4FB;color:#2C83B4">🎧 含朗读音频</span>':''}
@@ -1010,7 +1077,7 @@ function renderDetail(){
         <div class="audio-art">${b.cover?`<img src="${b.cover}" alt="${esc(b.en)} 封面" draggable="false">`:`<span style="font-size:56px">🎧</span>`}<span class="wave">♫ ♪ ♫</span></div>
         <div>
           <div class="audio-title">${esc(b.audio.title)}</div>
-          <div class="audio-meta">🎙️ ${esc(b.audio.source)} &nbsp;·&nbsp; ⏱️ ${b.audio.duration}</div>
+          <div class="audio-meta">⏱️ ${b.audio.duration}</div>
           <div class="audio-ctrl">
             <button class="play-round" id="audioPlay" aria-label="播放">▶</button>
             <input type="range" id="audioSeek" value="0" min="0" max="100" step="1" aria-label="播放进度">
@@ -1019,7 +1086,7 @@ function renderDetail(){
           <audio id="bookAudio" preload="metadata" src="${b.audio.src}"></audio>
         </div>
       </div>
-      <div class="audio-tip">💡 播放音频时，点读单词会自动暂停音频，避免两个声音叠在一起。<br>资源来源：<a href="${b.audio.link}" target="_blank" rel="noopener">${esc(b.audio.source)} · 微信公众号原文 ↗</a>（仅供个人学习使用）</div>`;
+      <div class="audio-tip">💡 播放音频时，点读单词会自动暂停音频，避免两个声音叠在一起。</div>`;
     $("#detailBody").appendChild(sa);
     const audio=sa.querySelector("#bookAudio");
     const playBtn=sa.querySelector("#audioPlay");
@@ -1071,7 +1138,6 @@ function renderDetail(){
           <span class="reader-idx" id="pageIdx"></span>
           <button type="button" id="pageNext">下一页 →</button>
         </div>
-        <div class="reader-note">图片与文字整理自 <a href="${b.pagesLink||(b.audio?b.audio.link:"#")}" target="_blank" rel="noopener">${esc(b.pagesSource||(b.audio?b.audio.source:"公众号"))} · 原文 ↗</a>，仅供个人学习使用</div>
       </div>`;
     $("#detailBody").appendChild(sp);
     const img=sp.querySelector("#pageImg");
@@ -1323,17 +1389,63 @@ function endGame(){
 }
 
 /* ============================================================
+   一键熏听：循环播放全部绘本音频
+   ============================================================ */
+const LISTEN_LIST = BOOKS.filter(b=>b.audio);   // id5 暂无音频，自动跳过
+let listenIdx = 0;
+const listenAudio = new Audio();
+listenAudio.preload = "none";
+listenAudio.volume = 1;
+function listenUpdateUI(){
+  const b = LISTEN_LIST[listenIdx];
+  const paused = listenAudio.paused;
+  $("#listenTitle").textContent = `《${b.en}》${b.cn}`;
+  $("#listenSub").textContent = paused ? "熏听已暂停 · 点 ▶ 继续" : `熏听中 · 第 ${listenIdx+1}/${LISTEN_LIST.length} 本 · 自动循环`;
+  $("#listenPlay").textContent = paused ? "▶" : "⏸";
+  $("#listenBar").classList.toggle("paused", paused);
+  $("#listenBtn").classList.toggle("listening", !paused);
+}
+function listenPlay(i){
+  if(!LISTEN_LIST.length) return;
+  listenIdx = (i + LISTEN_LIST.length) % LISTEN_LIST.length;
+  const b = LISTEN_LIST[listenIdx];
+  listenAudio.src = b.audio.src;
+  listenAudio.play().catch(()=>toast("音频播放失败，请确认 assets 文件夹完整"));
+  $("#listenBar").classList.add("show");
+  listenUpdateUI();
+  toast(`🎧 熏听开始 · 《${b.en}》`);
+}
+function listenClose(){
+  listenAudio.pause();
+  $("#listenBar").classList.remove("show");
+  $("#listenBtn").classList.remove("listening");
+}
+listenAudio.addEventListener("ended", ()=>listenPlay(listenIdx+1));   // 播完自动下一本，到尾循环回第一本
+listenAudio.addEventListener("play", listenUpdateUI);
+listenAudio.addEventListener("pause", listenUpdateUI);
+
+/* ============================================================
    事件绑定
    ============================================================ */
-document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
-  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
-  t.classList.add("active"); unit=Number(t.dataset.unit); renderGrid();
-}));
-$("#startBtn").addEventListener("click",()=>openBook(BOOKS.find(b=>b.unit===unit).id));
+$("#startBtn").addEventListener("click",()=>openBook(BOOKS[0].id));
+$("#listenBtn").addEventListener("click",()=>{
+  if(!$("#listenBar").classList.contains("show")){
+    listenPlay(listenIdx);
+  }else if(listenAudio.paused){
+    listenAudio.play().catch(()=>toast("音频播放失败，请确认 assets 文件夹完整"));
+  }else{
+    listenClose();
+    toast("🎧 熏听已关闭");
+  }
+});
+$("#listenPlay").addEventListener("click",()=>{
+  listenAudio.paused ? listenAudio.play().catch(()=>toast("音频播放失败，请确认 assets 文件夹完整")) : listenAudio.pause();
+});
+$("#listenNext").addEventListener("click",()=>listenPlay(listenIdx+1));
+$("#listenPrev").addEventListener("click",()=>listenPlay(listenIdx-1));
+$("#listenStop").addEventListener("click",()=>{ listenClose(); toast("🎧 熏听已关闭"); });
 $("#randomBtn").addEventListener("click",()=>{
   const b=BOOKS[Math.floor(Math.random()*BOOKS.length)];
-  unit=b.unit;
-  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",Number(x.dataset.unit)===b.unit));
   openBook(b.id);
 });
 $("#backBtn").addEventListener("click",()=>{ window.speechSynthesis && window.speechSynthesis.cancel(); showHome(); });
