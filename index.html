@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小小英文绘本馆 · 英语启蒙绘本阅读</title>
+<style>
+  :root{
+    --bg:#FFF8EE;
+    --bg2:#FFF2DF;
+    --ink:#2F2A24;
+    --muted:#8A8076;
+    --card:#FFFFFF;
+    --line:#F0E4D2;
+    --orange:#FF8A3D;
+    --blue:#4AB3E2;
+    --green:#63C174;
+    --pink:#FF7BA9;
+    --purple:#A48BE0;
+    --yellow:#F6BE28;
+    --r:26px;
+    --shadow:0 6px 0 rgba(90,70,40,.06), 0 14px 30px rgba(120,90,50,.10);
+    --font:"Comic Sans MS","Nunito","PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--font);
+    color:var(--ink);
+    background:var(--bg);
+    min-height:100vh;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:
+      radial-gradient(circle at 8% 12%, rgba(255,196,110,.28) 0 130px, transparent 131px),
+      radial-gradient(circle at 92% 8%, rgba(120,205,235,.24) 0 160px, transparent 161px),
+      radial-gradient(circle at 88% 82%, rgba(255,155,185,.20) 0 170px, transparent 171px),
+      radial-gradient(circle at 5% 88%, rgba(140,215,145,.20) 0 150px, transparent 151px),
+      linear-gradient(180deg,#FFF9F0 0%,#FFF4E5 100%);
+  }
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+  .hidden{display:none !important}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:40;
+    display:flex;align-items:center;gap:14px;
+    padding:12px clamp(16px,4vw,48px);
+    background:rgba(255,250,240,.86);
+    backdrop-filter:blur(14px);
+    border-bottom:2px solid rgba(240,225,205,.9);
+  }
+  .logo{
+    display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;
+    letter-spacing:.3px;white-space:nowrap;
+  }
+  .logo .mark{
+    width:40px;height:40px;border-radius:13px;display:grid;place-items:center;
+    background:linear-gradient(140deg,var(--yellow),var(--orange));
+    font-size:22px;box-shadow:0 4px 0 rgba(220,130,40,.35);
+    transform:rotate(-6deg);
+  }
+  .topbar .spacer{flex:1}
+  .progress-pill{
+    display:flex;align-items:center;gap:8px;
+    background:#fff;border:2px solid var(--line);
+    padding:8px 16px;border-radius:999px;font-size:15px;font-weight:800;
+    box-shadow:0 3px 0 rgba(90,70,40,.05);white-space:nowrap;
+  }
+  .icon-btn{
+    width:44px;height:44px;border-radius:14px;background:#fff;border:2px solid var(--line);
+    font-size:20px;display:grid;place-items:center;box-shadow:0 3px 0 rgba(90,70,40,.06);
+    transition:transform .15s;
+  }
+  .icon-btn:hover{transform:translateY(-2px)}
+  .icon-btn.off{opacity:.45}
+
+  /* ---------- layout ---------- */
+  main{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 70px}
+  .hero{
+    display:grid;grid-template-columns:1.25fr .75fr;gap:30px;align-items:center;
+    padding:52px 0 34px;
+  }
+  .hero .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;background:#fff;
+    border:2px solid var(--line);border-radius:999px;padding:7px 16px;
+    font-size:14px;font-weight:800;color:var(--orange);margin-bottom:18px;
+    box-shadow:0 3px 0 rgba(90,70,40,.05);
+  }
+  h1{font-size:clamp(34px,5.2vw,60px);line-height:1.15;letter-spacing:-1px;font-weight:800}
+  h1 .hl{color:var(--orange);position:relative;white-space:nowrap}
+  h1 .hl::after{
+    content:"";position:absolute;left:2%;right:2%;bottom:2px;height:10px;
+    background:rgba(255,196,110,.55);border-radius:20px;z-index:-1;
+  }
+  .hero p.sub{font-size:17px;line-height:1.9;color:var(--muted);margin:18px 0 26px;max-width:560px}
+  .hero-actions{display:flex;gap:14px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;
+    padding:14px 26px;border-radius:18px;font-size:17px;font-weight:800;
+    box-shadow:0 5px 0 rgba(0,0,0,.12);transition:transform .14s,box-shadow .14s;
+  }
+  .btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.12)}
+  .btn-primary{background:linear-gradient(140deg,#FFA84C,var(--orange));color:#fff}
+  .btn-ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 rgba(90,70,40,.08)}
+  .btn-blue{background:linear-gradient(140deg,#7BD0F0,var(--blue));color:#fff}
+  .btn-sm{padding:10px 18px;font-size:15px;border-radius:14px}
+
+  /* book stack illustration */
+  .stack{position:relative;height:270px;display:grid;place-items:center}
+  .stack .blob{
+    position:absolute;width:250px;height:250px;border-radius:50%;
+    background:linear-gradient(140deg,#FFE7B8,#FFD0C0);filter:blur(2px);
+  }
+  .bk{
+    position:absolute;width:172px;height:214px;border-radius:8px 16px 16px 8px;
+    box-shadow:0 16px 26px rgba(120,85,45,.24);
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
+    gap:8px;color:#fff;font-weight:800;text-align:center;padding:14px;
+    border-left:10px solid rgba(0,0,0,.13);
+  }
+  .bk span.emo{font-size:58px;line-height:1}
+  .bk span.tx{font-size:14px;opacity:.95;line-height:1.3}
+  .bk img.stack-cover{
+    width:100%;max-height:158px;object-fit:contain;border-radius:6px;
+    box-shadow:0 6px 14px rgba(0,0,0,.2);
+  }
+  .bk1{background:linear-gradient(150deg,#7BC8EC,#3E93CB);transform:rotate(-17deg) translate(-46px,20px)}
+  .bk2{background:linear-gradient(150deg,#FFC46B,#F08A3C);transform:rotate(7deg) translate(6px,-4px);z-index:2}
+  .bk3{background:linear-gradient(150deg,#9BD68F,#4FA45F);transform:rotate(20deg) translate(58px,24px);z-index:1}
+  .stack .star{position:absolute;font-size:26px;z-index:3}
+  .s1{top:12px;left:22px;animation:float 3.2s ease-in-out infinite}
+  .s2{bottom:22px;right:16px;animation:float 3.8s ease-in-out infinite .6s}
+  .s3{top:44px;right:10px;font-size:19px;animation:float 2.9s ease-in-out infinite 1.1s}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-12px) rotate(8deg)}}
+
+  /* ---------- shelf ---------- */
+  .shelf-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:18px 0 20px}
+  .shelf-head h2{font-size:30px;font-weight:800}
+  .shelf-head .desc{color:var(--muted);font-size:15px;margin-top:6px}
+  .tabs{display:flex;gap:10px;background:#fff;padding:8px;border-radius:20px;border:2px solid var(--line);box-shadow:0 4px 0 rgba(90,70,40,.05)}
+  .tab{
+    padding:11px 20px;border-radius:14px;font-size:16px;font-weight:800;color:var(--muted);
+    transition:.18s;white-space:nowrap;
+  }
+  .tab.active{background:linear-gradient(140deg,#FFB25E,var(--orange));color:#fff;box-shadow:0 3px 0 rgba(210,120,40,.35)}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+  .book-card{
+    background:var(--card);border-radius:var(--r);overflow:hidden;
+    box-shadow:var(--shadow);border:2px solid #fff;
+    transition:transform .2s,box-shadow .2s;text-align:left;display:block;width:100%;
+    animation:rise .45s both;
+  }
+  .book-card:hover{transform:translateY(-8px) rotate(-1deg);box-shadow:0 12px 0 rgba(90,70,40,.05),0 24px 40px rgba(120,90,50,.18)}
+  @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+  .cover{
+    height:190px;position:relative;overflow:hidden;display:grid;place-items:center;
+    border-bottom:3px solid rgba(255,255,255,.7);
+  }
+  .cover::before{content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.28);top:-48px;right:-40px}
+  .cover::after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.18);bottom:-34px;left:-20px}
+  .cover .emo{font-size:76px;position:relative;z-index:2;filter:drop-shadow(0 8px 8px rgba(0,0,0,.18));transition:transform .25s}
+  .book-card:hover .cover .emo{transform:scale(1.12) rotate(-7deg)}
+  .cover .cover-photo{
+    position:relative;z-index:2;max-width:82%;max-height:158px;width:auto;height:auto;
+    object-fit:contain;border-radius:9px;box-shadow:0 10px 20px rgba(60,40,20,.3);
+    transition:transform .25s;
+  }
+  .book-card:hover .cover .cover-photo{transform:scale(1.06) rotate(-2deg)}
+  .cover .emo2{position:absolute;font-size:32px;z-index:2;bottom:16px;right:20px;transform:rotate(14deg)}
+  .cover .emo3{position:absolute;font-size:28px;z-index:2;bottom:52px;left:18px;transform:rotate(-14deg)}
+  .cover .cover-title{
+    position:absolute;z-index:3;bottom:12px;left:12px;right:auto;max-width:calc(100% - 24px);
+    font-size:12.5px;font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.45);
+    line-height:1.25;background:rgba(60,40,25,.3);padding:4px 9px;border-radius:9px;
+  }
+  .cover .lesson-tag{
+    position:absolute;z-index:3;top:12px;right:12px;background:rgba(255,255,255,.92);
+    color:#5A4C3C;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;
+  }
+  .cover .read-badge{
+    position:absolute;z-index:4;top:12px;left:12px;background:#fff;
+    font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;color:#E8960C;
+    box-shadow:0 2px 6px rgba(0,0,0,.12);
+  }
+  .book-info{padding:16px 18px 18px;display:flex;flex-direction:column}
+  .book-info .cn{font-size:17px;font-weight:800;line-height:1.35}
+  .book-info .en{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.4;min-height:36px}
+  .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .badge{font-size:11.5px;font-weight:800;padding:5px 10px;border-radius:999px;background:#F6F1E8;color:#7A6C5B;white-space:nowrap}
+  .badge.lex{background:#E8F4FB;color:#2C83B4}
+  .badge.str{background:#F1EBFC;color:#7B5FC0}
+  .book-info .go{display:flex;align-items:center;gap:6px;color:var(--orange);font-size:14px;font-weight:800;margin-top:auto;padding-top:14px}
+
+  /* ---------- tips ---------- */
+  .tips{
+    margin-top:44px;background:#fff;border:2px solid var(--line);border-radius:var(--r);
+    padding:26px 28px;box-shadow:var(--shadow);
+  }
+  .tips h3{font-size:21px;margin-bottom:6px}
+  .tips .lead{color:var(--muted);font-size:14px;margin-bottom:20px}
+  .tip-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .tip{background:#FFF9F0;border-radius:18px;padding:18px;border:2px dashed #F0DFC5}
+  .tip .n{font-size:26px}
+  .tip b{display:block;font-size:15.5px;margin:8px 0 6px}
+  .tip p{font-size:13.5px;color:var(--muted);line-height:1.7}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:34px 0 0}
+
+  /* ---------- detail ---------- */
+  .detail-top{display:flex;align-items:center;gap:14px;padding:22px 0 8px;flex-wrap:wrap}
+  .back-btn{
+    display:inline-flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);
+    padding:11px 18px;border-radius:16px;font-weight:800;font-size:15px;box-shadow:0 4px 0 rgba(90,70,40,.06);
+  }
+  .back-btn:hover{transform:translateX(-3px)}
+  .crumb{color:var(--muted);font-size:14px}
+
+  .book-hero{
+    display:grid;grid-template-columns:230px 1fr;gap:34px;align-items:center;
+    background:#fff;border:2px solid var(--line);border-radius:32px;padding:26px;
+    box-shadow:var(--shadow);margin-top:14px;position:relative;overflow:hidden;
+  }
+  .book-hero .hero-cover{
+    height:250px;border-radius:20px;display:grid;place-items:center;position:relative;overflow:hidden;
+    box-shadow:0 12px 24px rgba(100,70,40,.22);
+  }
+  .book-hero .hero-cover .emo{font-size:110px;z-index:2;filter:drop-shadow(0 10px 10px rgba(0,0,0,.2))}
+  .book-hero .hero-cover .cover-photo{
+    max-width:86%;max-height:218px;width:auto;height:auto;object-fit:contain;
+    border-radius:12px;box-shadow:0 12px 26px rgba(60,40,20,.32);z-index:2;
+  }
+  .book-hero .hero-cover .emo2{position:absolute;bottom:16px;right:20px;font-size:40px;z-index:2}
+  .book-hero .hero-cover .emo3{position:absolute;top:16px;left:18px;font-size:34px;z-index:2}
+  .book-hero h2{font-size:clamp(26px,3.4vw,38px);line-height:1.2;font-weight:800}
+  .book-hero .en-title{font-size:17px;color:var(--muted);margin:8px 0 4px;font-weight:700}
+  .book-hero .author{font-size:15px;color:var(--muted);margin-bottom:16px}
+  .book-hero .blurb{font-size:15px;line-height:1.85;color:#5B5044;background:#FFF8EC;border-radius:16px;padding:13px 16px;margin:16px 0 18px;border-left:5px solid var(--yellow)}
+  .hero-badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .hero-badges .badge{font-size:13px;padding:7px 13px}
+  .hero-cta{display:flex;gap:12px;flex-wrap:wrap}
+
+  .section{margin-top:36px}
+  .sec-head{display:flex;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+  .sec-head .num{
+    width:38px;height:38px;border-radius:13px;display:grid;place-items:center;
+    background:linear-gradient(140deg,#FFD77A,var(--orange));color:#fff;font-size:19px;font-weight:800;
+    box-shadow:0 4px 0 rgba(210,130,40,.3);
+  }
+  .sec-head h3{font-size:25px;font-weight:800}
+  .sec-head .hint{font-size:14px;color:var(--muted);margin-left:auto}
+  .sec-sub{color:var(--muted);font-size:14.5px;margin:0 0 18px 50px}
+
+  .word-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+  .word-card{
+    background:#fff;border:2px solid var(--line);border-radius:20px;padding:16px 12px 14px;
+    text-align:center;box-shadow:0 4px 0 rgba(90,70,40,.06);transition:transform .16s,box-shadow .16s,border-color .16s;
+    position:relative;min-height:132px;
+  }
+  .word-card:hover{transform:translateY(-5px);border-color:#FFD08A;box-shadow:0 8px 0 rgba(255,180,90,.22)}
+  .word-card.playing{border-color:var(--orange);background:#FFF6E8;transform:scale(1.04)}
+  .word-card .we{font-size:42px;line-height:1.15;display:block}
+  .word-card .we img{width:56px;height:56px;object-fit:contain;display:block;margin:0 auto;filter:drop-shadow(0 4px 5px rgba(60,50,30,.14))}
+  .word-card .ww{display:block;font-size:18px;font-weight:800;margin-top:7px;word-break:break-word;line-height:1.2}
+  .word-card .wz{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+  .word-card .wph{display:block;font-size:11.5px;color:#B08A5A;margin-top:3px;font-weight:700;letter-spacing:.2px}
+  .word-card .spk{position:absolute;top:8px;right:9px;font-size:14px;opacity:.5}
+  .word-card:hover .spk{opacity:1}
+  .flash .fph{font-size:20px;color:#B08A5A;margin-top:6px;font-weight:700}
+
+  /* 音频卡 */
+  .sec-head h3 .sec-cover{width:28px;height:28px;object-fit:cover;border-radius:7px;vertical-align:-7px;margin-right:6px;box-shadow:0 2px 5px rgba(60,50,30,.2)}
+  .audio-card{
+    display:grid;grid-template-columns:130px 1fr;gap:22px;align-items:center;
+    background:linear-gradient(120deg,#EAF7FF,#F3FBFF);border:2px solid #CDE9F8;
+    border-radius:26px;padding:22px;box-shadow:var(--shadow);
+  }
+  .audio-art{
+    height:130px;border-radius:20px;background:linear-gradient(150deg,#8ED2F2,#3A8CC7);
+    display:grid;place-items:center;font-size:62px;position:relative;overflow:hidden;
+  }
+  .audio-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:8px;box-sizing:border-box;filter:drop-shadow(0 5px 8px rgba(0,0,0,.25))}
+  .audio-art .wave{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:15px;letter-spacing:2px;color:#fff;z-index:2;text-shadow:0 1px 5px rgba(0,0,0,.55)}
+  .audio-title{font-size:20px;font-weight:800}
+  .audio-meta{font-size:14px;color:var(--muted);margin:6px 0 16px}
+  .audio-ctrl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .play-round{
+    width:58px;height:58px;border-radius:50%;flex:none;font-size:23px;
+    background:linear-gradient(140deg,#7BD0F0,var(--blue));color:#fff;
+    box-shadow:0 5px 0 #2E8CBB;transition:transform .14s;
+  }
+  .play-round:active{transform:translateY(4px);box-shadow:0 1px 0 #2E8CBB}
+  #audioSeek{flex:1;min-width:150px;accent-color:var(--blue);height:8px;cursor:pointer}
+  .audio-time{font-size:14px;font-weight:800;color:#4A87A8;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .audio-tip{margin-top:12px;font-size:13px;color:var(--muted);line-height:1.7}
+  .audio-tip a{color:var(--blue);font-weight:800;text-decoration:none}
+  .audio-tip a:hover{text-decoration:underline}
+
+  /* 电子绘本翻页器 */
+  .reader{background:#fff;border:2px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:var(--shadow)}
+  .reader-stage{position:relative;background:#2F2A24;display:grid;place-items:center;min-height:340px;padding:18px 70px}
+  .reader-stage img{max-width:100%;max-height:480px;width:auto;display:block;border-radius:8px;box-shadow:0 12px 28px rgba(0,0,0,.4);background:#fff}
+  .reader-nav{
+    position:absolute;top:50%;transform:translateY(-50%);z-index:2;
+    width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.92);
+    font-size:26px;font-weight:800;color:#4A4038;display:grid;place-items:center;
+    box-shadow:0 4px 12px rgba(0,0,0,.25);transition:.16s;
+  }
+  .reader-nav:hover{background:#fff;transform:translateY(-50%) scale(1.1)}
+  .reader-nav.prev{left:14px}
+  .reader-nav.next{right:14px}
+  .reader-caption{padding:20px 24px;text-align:center;background:linear-gradient(180deg,#FFFDF8,#FFF6E8)}
+  .reader-en{font-size:clamp(20px,2.6vw,28px);font-weight:800;line-height:1.4;min-height:20px}
+  .reader-en.none{font-size:16px;color:var(--muted);font-weight:700}
+  .reader-zh{font-size:15px;color:var(--muted);margin:8px 0 14px}
+  .reader-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px;border-top:2px solid var(--line);flex-wrap:wrap}
+  .reader-bar button{padding:9px 16px;border-radius:14px;background:#FFF3E2;border:2px solid #F5E3C6;font-size:14px;font-weight:800}
+  .reader-bar button:hover{background:#FFE9CC}
+  .reader-bar button:disabled{opacity:.4;cursor:default}
+  .page-dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;flex:1}
+  .page-dots i{width:9px;height:9px;border-radius:50%;background:#EADFCB;display:inline-block;cursor:pointer;transition:.15s}
+  .page-dots i.on{background:var(--orange);transform:scale(1.35)}
+  .reader-idx{font-size:14px;font-weight:800;color:var(--muted);white-space:nowrap}
+  .reader-note{font-size:12.5px;color:var(--muted);text-align:center;padding:0 20px 16px;line-height:1.6}
+  .reader-note a{color:var(--blue);text-decoration:none;font-weight:800}
+
+  .sent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+  .sent-card{
+    background:linear-gradient(150deg,#FFFDF7,#FFF3E2);border:2px solid #F5E3C6;border-radius:20px;
+    padding:18px 20px;display:flex;align-items:center;gap:14px;text-align:left;
+    box-shadow:0 4px 0 rgba(190,150,90,.12);transition:transform .16s;
+  }
+  .sent-card:hover{transform:translateY(-4px)}
+  .sent-card .ico{font-size:26px;flex:none}
+  .sent-card .en{font-size:18px;font-weight:800;line-height:1.35}
+  .sent-card .zh{font-size:13px;color:var(--muted);margin-top:4px}
+
+  .strategy{
+    display:grid;grid-template-columns:200px 1fr;gap:26px;align-items:center;
+    background:linear-gradient(120deg,#F3EDFF,#EAF6FF);border:2px solid #E2D8F8;
+    border-radius:26px;padding:24px;box-shadow:var(--shadow);
+  }
+  .str-visual{
+    background:#fff;border-radius:20px;padding:16px 8px;display:flex;align-items:center;justify-content:center;
+    gap:4px;flex-wrap:nowrap;min-height:120px;border:2px dashed #D9C9F5;
+  }
+  .str-visual .bubble{background:#F4EEFF;border-radius:12px;padding:8px 5px;font-size:18px;font-weight:800;color:#7B5FC0;text-align:center;min-width:38px}
+  .str-visual .bubble small{display:block;font-size:9px;color:#9B8AC0;margin-top:2px;font-weight:700}
+  .str-visual .arrow{font-size:14px;color:#B9A6E0;flex:none}
+  .strategy h4{font-size:21px;font-weight:800}
+  .strategy .sname{color:#7B5FC0;font-size:15px;font-weight:800;margin-top:2px}
+  .strategy p.exp{font-size:15px;line-height:1.8;color:#574C48;margin:12px 0 14px}
+  .ask{background:#fff;border-radius:14px;padding:12px 16px;font-size:14px;line-height:1.7;border-left:5px solid var(--purple)}
+  .ask b{color:#7B5FC0}
+
+  /* game */
+  .game{
+    background:#fff;border:2px solid var(--line);border-radius:26px;padding:26px;
+    box-shadow:var(--shadow);text-align:center;
+  }
+  .game .g-emo{font-size:64px;line-height:1.2}
+  .game .g-emo img{width:74px;height:74px;object-fit:contain;filter:drop-shadow(0 5px 6px rgba(60,50,30,.15))}
+  .game .g-title{font-size:20px;font-weight:800;margin:10px 0 6px}
+  .game .g-sub{color:var(--muted);font-size:14px;margin-bottom:18px}
+  .play-big{
+    width:96px;height:96px;border-radius:50%;font-size:40px;margin:0 auto 18px;display:grid;place-items:center;
+    background:linear-gradient(140deg,#7BD0F0,var(--blue));color:#fff;
+    box-shadow:0 7px 0 #2E8CBB,0 14px 24px rgba(60,150,200,.3);transition:transform .15s;
+  }
+  .play-big:active{transform:translateY(6px);box-shadow:0 1px 0 #2E8CBB}
+  .play-big.pulse{animation:pulse 1s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  .opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:520px;margin:0 auto}
+  .opt{
+    background:#FFF9F0;border:3px solid #F2E4CC;border-radius:18px;padding:15px 10px;
+    font-size:19px;font-weight:800;transition:.16s;
+  }
+  .opt:hover{border-color:var(--blue);transform:translateY(-3px)}
+  .opt.right{background:#DFF6E3;border-color:var(--green);color:#2E8240}
+  .opt.wrong{background:#FFE7E7;border-color:#F08A8A;color:#C25050;animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  .g-feedback{min-height:30px;font-size:17px;font-weight:800;margin-top:16px}
+  .g-bar{display:flex;justify-content:center;gap:6px;margin-bottom:14px;font-size:20px}
+  .g-result{font-size:19px;font-weight:800;line-height:1.9}
+  .g-result .big{font-size:44px;display:block;margin:6px 0}
+
+  .bottom-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:40px;flex-wrap:wrap}
+  .read-toggle{
+    display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:18px;
+    background:#FFF3D6;color:#B57A16;font-weight:800;font-size:16px;border:2px solid #F6DFAC;
+  }
+  .read-toggle.done{background:#E4F7E8;color:#2E8240;border-color:#BFE8C8}
+
+  /* ---------- flash overlay ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:60;background:rgba(45,35,25,.55);backdrop-filter:blur(6px);
+    display:grid;place-items:center;padding:20px;animation:fade .2s;
+  }
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .flash{
+    background:#fff;border-radius:34px;width:min(560px,100%);padding:30px;text-align:center;
+    box-shadow:0 30px 60px rgba(0,0,0,.3);animation:pop .3s both;position:relative;
+  }
+  @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+  .flash .close{position:absolute;top:14px;right:16px;font-size:24px;width:40px;height:40px;border-radius:50%;background:#F6F1E8}
+  .flash .fe{font-size:110px;line-height:1.2;margin-top:12px}
+  .flash .fe img{width:128px;height:128px;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(60,50,30,.18))}
+  .flash .fw{font-size:44px;font-weight:800;letter-spacing:-1px;word-break:break-word}
+  .flash .fz{font-size:22px;color:var(--muted);margin-top:6px}
+  .flash .fbtns{display:flex;gap:12px;justify-content:center;margin-top:24px;flex-wrap:wrap}
+  .flash .fnav{display:flex;justify-content:space-between;margin-top:20px;color:var(--muted);font-size:14px;font-weight:800}
+
+  /* toast */
+  #toast{
+    position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:#2F2A24;color:#fff;padding:13px 24px;border-radius:999px;font-size:15px;font-weight:700;
+    opacity:0;pointer-events:none;transition:.25s;z-index:80;box-shadow:0 10px 24px rgba(0,0,0,.25);
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media(max-width:1000px){
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .hero{grid-template-columns:1fr}
+    .stack{height:210px}
+    .bk{width:140px;height:176px}
+    .bk span.emo{font-size:46px}
+    .tip-grid{grid-template-columns:1fr}
+  }
+  @media(max-width:680px){
+    .grid{grid-template-columns:1fr}
+    .book-hero{grid-template-columns:1fr;gap:20px;padding:20px}
+    .book-hero .hero-cover{height:190px}
+    .book-hero .hero-cover .emo{font-size:84px}
+    .book-hero .hero-cover .cover-photo{max-height:160px}
+    .strategy{grid-template-columns:1fr}
+    .opts{grid-template-columns:1fr}
+    .topbar .progress-pill span.txt{display:none}
+    .shelf-head h2{font-size:24px}
+    .sec-head .hint{margin-left:0;width:100%}
+    .word-grid{grid-template-columns:repeat(2,1fr)}
+    .audio-card{grid-template-columns:1fr;gap:16px;padding:18px}
+    .audio-art{height:96px;font-size:48px}
+    .reader-stage{padding:12px 52px;min-height:230px}
+    .reader-stage img{max-height:300px}
+    .reader-nav{width:38px;height:38px;font-size:22px}
+    .reader-nav.prev{left:6px}
+    .reader-nav.next{right:6px}
+    .reader-bar{padding:12px 14px}
+    .page-dots{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo"><span class="mark">📚</span><span>小小英文绘本馆</span></div>
+  <div class="spacer"></div>
+  <div class="progress-pill"><span>⭐</span><span class="txt">已读绘本</span><b id="progressText">0 / 8</b></div>
+  <button class="icon-btn" id="soundBtn" title="开启 / 关闭朗读">🔊</button>
+</header>
+
+<main>
+  <!-- ============ HOME ============ -->
+  <section id="homeView">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">🌈 适合 3–6 岁 · 英语启蒙 · 亲子共读</div>
+        <h1>一起读绘本，<br><span class="hl">把单词说出来！</span></h1>
+        <p class="sub">8 本经典英文绘本，配好重点词汇、常用句型和阅读小策略。<br>点一点就能听发音，还有听音选词小游戏，边玩边开口。</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="startBtn">📖 开始阅读</button>
+          <button class="btn btn-ghost" id="randomBtn">🎲 随机一本</button>
+        </div>
+      </div>
+      <div class="stack" aria-hidden="true">
+        <div class="blob"></div>
+        <div class="bk bk1"><img class="stack-cover" src="assets/covers/brown-bear.jpg" alt="Brown Bear 封面"></div>
+        <div class="bk bk3"><img class="stack-cover" src="assets/covers/not-a-box.jpg" alt="Not a Box 封面"></div>
+        <div class="bk bk2"><img class="stack-cover" src="assets/covers/good-night-gorilla.jpg" alt="Good Night, Gorilla 封面"></div>
+        <span class="star s1">⭐</span><span class="star s2">✨</span><span class="star s3">🌟</span>
+      </div>
+    </div>
+
+    <div class="shelf-head">
+      <div>
+        <h2>📚 绘本小书架</h2>
+        <div class="desc">挑一本喜欢的，点开就能学单词、听句子</div>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-unit="1">第一单元 · 4 本</button>
+        <button class="tab" data-unit="2">第二单元 · 4 本</button>
+      </div>
+    </div>
+    <div class="grid" id="bookGrid"></div>
+
+    <div class="tips">
+      <h3>👨‍👩‍👧 给家长的小贴士</h3>
+      <div class="lead">不用教语法，也不用逼孩子背单词 —— 一起听、一起指、一起笑就够了。</div>
+      <div class="tip-grid">
+        <div class="tip"><div class="n">🔊</div><b>先听，再跟读</b><p>点击单词卡会读出英文（语速已调慢）。孩子愿意跟着说就说，不愿意只听也没关系。</p></div>
+        <div class="tip"><div class="n">🖐️</div><b>用手指着图</b><p>把 emoji 图卡当成图画书：读到 elephant，就一起指一指大象，建立"声音—图像"的联系。</p></div>
+        <div class="tip"><div class="n">🔁</div><b>同一本多读几次</b><p>每本对应 2 个课时，重复是启蒙阶段最有效的学习方式。读完记得点"标记已读"攒星星。</p></div>
+      </div>
+    </div>
+    <footer>绘本信息依据课程表整理 · 蓝思值（Lexile）仅供选书参考 · 建议使用 Chrome / Edge 打开以使用朗读功能</footer>
+  </section>
+
+  <!-- ============ DETAIL ============ -->
+  <section id="detailView" class="hidden">
+    <div class="detail-top">
+      <button class="back-btn" id="backBtn">← 返回书架</button>
+      <div class="crumb" id="crumb"></div>
+    </div>
+    <div id="detailBody"></div>
+  </section>
+</main>
+
+<div class="overlay hidden" id="flashOverlay">
+  <div class="flash">
+    <button class="close" id="flashClose" aria-label="关闭">✕</button>
+    <div class="fe" id="flashEmo">🐻</div>
+    <div class="fw" id="flashWord">bear</div>
+    <div class="fph hidden" id="flashPh"></div>
+    <div class="fz" id="flashZh">熊</div>
+    <div class="fbtns">
+      <button class="btn btn-blue" id="flashSpeak">🔊 再听一次</button>
+      <button class="btn btn-ghost" id="flashCloseBtn">关 闭</button>
+    </div>
+    <div class="fnav">
+      <button id="flashPrev">← 上一个</button>
+      <span id="flashIdx">1 / 10</span>
+      <button id="flashNext">下一个 →</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   数据：8 本绘本（依据课程表整理）
+   ============================================================ */
+const STRATEGIES = {
+  sequence:{ name:"Sequence of Events · 事件顺序", icon:["1️⃣","2️⃣","3️⃣"], arrow:true,
+    exp:"把故事里先发生、接着发生、最后发生的事情排排队。读完后和孩子一起按顺序复述一遍。",
+    ask:"What happened first? / 最先发生了什么？接下来呢？" },
+  summarize:{ name:"Summarize · 总结", icon:["📖","⭐","💬"], arrow:true,
+    exp:"读完以后，用一两句话说说这本书讲了什么。抓住「谁、做了什么」就够了。",
+    ask:"What is this book about? / 这本书讲了什么呀？" },
+  connections:{ name:"Make Connections · 建立联系", icon:["📖","↔️","🧒"], arrow:false,
+    exp:"把故事和自己的生活连起来：书里的小朋友开心吗？我有没有过一样的心情？",
+    ask:"Does this remind you of something? / 你有没有过这样的时候？" },
+  cause:{ name:"Cause and Effect · 因果关系", icon:["❓","➡️","💡"], arrow:false,
+    exp:"想想这件事为什么会发生，后来又带来了什么结果。用「因为……所以……」说一说。",
+    ask:"Why did it happen? / 为什么会这样呢？" },
+  visualize:{ name:"Visualize · 可视化", icon:["👀","🧠","🎨"], arrow:true,
+    exp:"一边听一边在脑子里「放电影」，把想到的画面说出来，或者干脆画下来。",
+    ask:"What do you see in your mind? / 你脑子里看到了什么画面？" }
+};
+
+/* 词汇图示：微软 Fluent Emoji 3D 柔和插画风（MIT 开源），本地 assets/icons/ */
+const WORD_ICONS = {
+  "🦍":"gorilla.png","🐘":"elephant.png","🦁":"lion.png","🐕":"dog.png","🦒":"giraffe.png","🐾":"paw_prints.png",
+  "🐻":"bear.png","🐦":"bird.png","🦆":"duck.png","🐴":"horse_face.png","🐸":"frog.png","🐱":"cat_face.png",
+  "🐶":"dog_face.png","🐑":"ewe.png","🐠":"tropical_fish.png","👩‍🏫":"woman_teacher.png","🧒":"child.png",
+  "🐰":"rabbit_face.png","📦":"package.png","🚗":"automobile.png","⛰️":"mountain.png","🏢":"office_building.png",
+  "🤖":"robot.png","🚀":"rocket.png","🏃":"person_running.png","👉":"backhand_index_pointing_right.png",
+  "🚶":"person_walking.png","🛑":"stop_sign.png","🤗":"hugging_face.png","🟤":"brown_circle.png","🕳️":"hole.png",
+  "😠":"angry_face.png","🔟":"keycap_ten.png","⏰":"alarm_clock.png","🛏️":"bed.png","🎺":"trumpet.png",
+  "⏳":"hourglass_not_done.png","⏱️":"stopwatch.png","1️⃣":"keycap_1.png","2️⃣":"keycap_2.png","3️⃣":"keycap_3.png",
+  "4️⃣":"keycap_4.png","5️⃣":"keycap_5.png","6️⃣":"keycap_6.png","7️⃣":"keycap_7.png","8️⃣":"keycap_8.png",
+  "👋":"waving_hand.png","✅":"check_mark_button.png","🙋":"person_raising_hand.png","❓":"red_question_mark.png",
+  "❔":"white_question_mark.png","⬆️":"up_arrow.png","🚫":"prohibited.png","➕":"plus.png","🤔":"thinking_face.png",
+  "😌":"relieved_face.png","👫":"handshake.png","👀":"eyes.png","💡":"light_bulb.png","🔴":"red_circle.png",
+  "🟢":"green_circle.png","⛸️":"ice_skate.png","🚲":"bicycle.png","🦶":"foot.png","🤸":"person_cartwheeling.png",
+  "🥾":"hiking_boot.png","🛴":"kick_scooter.png","⛷️":"skier.png","🌳":"deciduous_tree.png","⛵":"sailboat.png",
+  "🔝":"top_arrow.png","🪜":"ladder.png","🎉":"party_popper.png","📅":"calendar.png","🫛":"pea_pod.png",
+  "🍝":"spaghetti.png","🍗":"poultry_leg.png","🐟":"fish.png","🍦":"soft_ice_cream.png","😋":"face_savoring_food.png"
+};
+function wicon(emo, cls){
+  const f = WORD_ICONS[emo];
+  return f ? `<img class="${cls||"wicon"}" src="assets/icons/${f}" alt="" draggable="false">` : esc(emo);
+}
+
+const BOOKS = [
+  {
+    id:1, unit:1, lesson:"Lesson 1–2", cn:"晚安，大猩猩", en:"Good Night, Gorilla",
+    author:"Peggy Rathmann", lex:"BR50L", color:"linear-gradient(150deg,#8ED2F2,#3A8CC7)",
+    emo:"🦍", emo2:"🌙", emo3:"🔑",
+    cover:"assets/covers/good-night-gorilla.jpg",
+    blurb:"动物园管理员挨个说晚安，大猩猩却悄悄拿走了钥匙……小动物们会去哪儿呢？",
+    strategies:["sequence"],
+    words:[
+      ["gorilla","大猩猩","🦍","/ɡəˈrɪlə/"],["elephant","大象","🐘","/ˈelɪfənt/"],["lion","狮子","🦁","/ˈlaɪən/"],
+      ["hyena","鬣狗","🐕","/haɪˈiːnə/"],["giraffe","长颈鹿","🦒","/dʒəˈræf/"],["armadillo","犰狳","🐾","/ˌɑːməˈdɪləʊ/"]
+    ],
+    sents:[
+      ["Good night.","晚安。"],
+      ["It's (colour).","它是（颜色）的。","It is red."],
+      ["It eats ...","它吃……","It eats bananas."],
+      ["It likes ...","它喜欢……","It likes to play."]
+    ],
+    audio:{
+      src:"assets/good-night-gorilla.mp3",
+      title:"《Good Night, Gorilla》整本绘本朗读",
+      source:"喵喵童书绘本馆",
+      duration:"8:52",
+      link:"https://mp.weixin.qq.com/s/kHHu95Affwj8x5KmDMBR7Q"
+    },
+    pages:[
+      {img:"assets/gorilla/p01.jpg", en:"Good Night, Gorilla", zh:"《晚安，大猩猩》 · Peggy Rathmann", tag:"封面"},
+      {img:"assets/gorilla/p02.jpg", en:"Good night, Gorilla.", zh:"晚安，大猩猩。"},
+      {img:"assets/gorilla/p03.jpg", en:"", zh:"无字页：大猩猩用钥匙打开了笼子，悄悄跟了出来……"},
+      {img:"assets/gorilla/p04.jpg", en:"Good night, Elephant.", zh:"晚安，大象。"},
+      {img:"assets/gorilla/p05.jpg", en:"Good night, Lion.", zh:"晚安，狮子。"},
+      {img:"assets/gorilla/p06.jpg", en:"Good night, Hyena. Good night, Giraffe.", zh:"晚安，鬣狗。晚安，长颈鹿。"},
+      {img:"assets/gorilla/p07.jpg", en:"Good night, Armadillo.", zh:"晚安，犰狳。"},
+      {img:"assets/gorilla/p08.jpg", en:"", zh:"无字页：动物们排好队，悄悄跟着管理员往家走……"},
+      {img:"assets/gorilla/p09.jpg", en:"", zh:"无字页：长颈鹿、鬣狗……大家都进了屋子。"},
+      {img:"assets/gorilla/p10.jpg", en:"", zh:"无字页：卧室里挤满了动物，安静地睡下了。"},
+      {img:"assets/gorilla/p11.jpg", en:"Good night, dear.", zh:"晚安，亲爱的。"},
+      {img:"assets/gorilla/p12.jpg", en:"Good night. Good night. Good night.", zh:"晚安。晚安。晚安。……"},
+      {img:"assets/gorilla/p13.jpg", en:"", zh:"无字页：咦？黑暗里好像有谁还没睡……"},
+      {img:"assets/gorilla/p14.jpg", en:"", zh:"无字页：黑漆漆的一片，只剩两只小眼睛。"},
+      {img:"assets/gorilla/p15.jpg", en:"", zh:"无字页：管理员太太牵着大猩猩，把它送回动物园。"},
+      {img:"assets/gorilla/p16.jpg", en:"Good night, zoo.", zh:"晚安，动物园。"},
+      {img:"assets/gorilla/p17.jpg", en:"Good night, dear. Good night.", zh:"晚安，亲爱的。晚安。"},
+      {img:"assets/gorilla/p18.jpg", en:"Good night, Gorilla.", zh:"晚安，大猩猩。"}
+    ]
+  },
+  {
+    id:2, unit:1, lesson:"Lesson 3–4", cn:"棕熊，棕熊，你看到了什么？", en:"Brown Bear, Brown Bear, What Do You See?",
+    author:"Bill Martin Jr. / Eric Carle", lex:"AD200L", color:"linear-gradient(150deg,#F8CE9E,#C8794A)",
+    emo:"🐻", emo2:"👀", emo3:"🌈",
+    cover:"assets/covers/brown-bear.jpg",
+    blurb:"一问一答接龙，跟着各种颜色的动物，把整本书读成一首好听的儿歌。",
+    strategies:["sequence"],
+    words:[
+      ["bear","熊","🐻","/beə/"],["bird","小鸟","🐦","/bɜːd/"],["duck","鸭子","🦆","/dʌk/"],["horse","马","🐴","/hɔːs/"],
+      ["frog","青蛙","🐸","/frɒɡ/"],["cat","猫","🐱","/kæt/"],["dog","狗","🐶","/dɒɡ/"],["sheep","绵羊","🐑","/ʃiːp/"],
+      ["goldfish","金鱼","🐠","/ˈɡəʊldfɪʃ/"],["teacher","老师","👩‍🏫","/ˈtiːtʃə/"],["children","孩子们","🧒","/ˈtʃɪldrən/"]
+    ],
+    sents:[
+      ["What do you see?","你看到了什么？"],
+      ["I see a ... looking at me.","我看见一只……正看着我。","I see a brown bear looking at me."]
+    ],
+    audio:{
+      src:"assets/brown-bear.mp3",
+      title:"《Brown Bear, Brown Bear, What Do You See?》绘本朗读音频",
+      source:"英语启蒙社 Jenny",
+      duration:"3:06",
+      link:"https://mp.weixin.qq.com/s/mt6e653HhYiGSPvgJ5zUrA"
+    },
+    pages:[
+      {img:"assets/bear/p01.jpg", en:"Brown Bear, Brown Bear, What do you see? I see a red bird looking at me.", zh:"棕熊、棕熊，你看见了什么？我看见一只红色的鸟正看着我。", tag:"棕熊 → 红鸟"},
+      {img:"assets/bear/p02.jpg", en:"Red Bird, Red Bird, What do you see? I see a yellow duck looking at me.", zh:"红鸟、红鸟，你看见了什么？我看见一只黄色的鸭子正看着我。", tag:"红鸟 → 黄鸭"},
+      {img:"assets/bear/p03.jpg", en:"Yellow Duck, Yellow Duck, What do you see? I see a blue horse looking at me.", zh:"黄鸭、黄鸭，你看见了什么？我看见一匹蓝色的马正看着我。", tag:"黄鸭 → 蓝马"},
+      {img:"assets/bear/p04.jpg", en:"Blue Horse, Blue Horse, What do you see? I see a green frog looking at me.", zh:"蓝马、蓝马，你看见了什么？我看见一只绿色的青蛙正看着我。", tag:"蓝马 → 绿蛙"},
+      {img:"assets/bear/p05.jpg", en:"Green Frog, Green Frog, What do you see? I see a purple cat looking at me.", zh:"绿蛙、绿蛙，你看见了什么？我看见一只紫色的猫正看着我。", tag:"绿蛙 → 紫猫"},
+      {img:"assets/bear/p06.jpg", en:"Purple Cat, Purple Cat, What do you see? I see a white dog looking at me.", zh:"紫猫、紫猫，你看见了什么？我看见一只白色的狗正看着我。", tag:"紫猫 → 白狗"},
+      {img:"assets/bear/p07.jpg", en:"White Dog, White Dog, What do you see? I see a black sheep looking at me.", zh:"白狗、白狗，你看见了什么？我看见一只黑色的绵羊正看着我。", tag:"白狗 → 黑羊"},
+      {img:"assets/bear/p08.jpg", en:"Black Sheep, Black Sheep, What do you see? I see a goldfish looking at me.", zh:"黑羊、黑羊，你看见了什么？我看见一条金鱼正看着我。", tag:"黑羊 → 金鱼"},
+      {img:"assets/bear/p09.jpg", en:"Goldfish, Goldfish, What do you see? I see a teacher looking at me.", zh:"金鱼、金鱼，你看见了什么？我看见一位老师正看着我。", tag:"金鱼 → 老师"},
+      {img:"assets/bear/p10.jpg", en:"Teacher, Teacher, What do you see? I see children looking at me.", zh:"老师、老师，你看见了什么？我看见孩子们正看着我。", tag:"老师 → 孩子们"},
+      {img:"assets/bear/p11.jpg", en:"Children, Children, What do you see?", zh:"孩子们、孩子们，你们看见了什么？", tag:"轮到孩子们啦"},
+      {img:"assets/bear/p12.jpg", en:"We see a brown bear, a red bird, a yellow duck, a blue horse, a green frog, a purple cat, a white dog, a black sheep, a goldfish, and a teacher looking at us. That's what we see.", zh:"我们看见了棕熊、红鸟、黄鸭、蓝马、绿蛙、紫猫、白狗、黑羊、金鱼，还有一位老师正看着我们。这就是我们看见的。", tag:"全员大合影"}
+    ]
+  },
+  {
+    id:3, unit:1, lesson:"Lesson 5–6", cn:"这不是一个盒子", en:"Not A Box",
+    author:"Antoinette Portis", lex:"AD240L", color:"linear-gradient(150deg,#FFD9D2,#E8604C)",
+    emo:"📦", emo2:"🐰", emo3:"🚀",
+    cover:"assets/covers/not-a-box.jpg",
+    blurb:"小兔子说：这可不是盒子！它可以是赛车、大山、高楼，还能是飞上天的火箭。",
+    strategies:["summarize"],
+    words:[
+      ["bunny","小兔子","🐰","/ˈbʌni/"],["box","盒子","📦","/bɒks/"],["car","小汽车","🚗","/kɑː/"],["mountain","大山","⛰️","/ˈmaʊntən/"],
+      ["building","高楼","🏢","/ˈbɪldɪŋ/"],["robot","机器人","🤖","/ˈrəʊbɒt/"],["rocket","火箭","🚀","/ˈrɒkɪt/"]
+    ],
+    sents:[
+      ["It's not a box.","它不是一个盒子。"],
+      ["This is not a box.","这不是一个盒子。"]
+    ],
+    audio:{
+      src:"assets/not-a-box.mp3",
+      title:"《Not A Box》绘本朗读音频",
+      source:"蚂蚁英文阅读",
+      duration:"1:27",
+      link:"https://mp.weixin.qq.com/s/WFwWtq9h8LOolEzbMkpW6A"
+    },
+    pages:[
+      {img:"assets/box/p01.jpg", en:"Why are you sitting in a box?", zh:"你为什么坐在箱子里呢？", tag:"坐在箱子上"},
+      {img:"assets/box/p02.jpg", en:"It's not a box.", zh:"它不是一个箱子。", tag:"变成红色跑车"},
+      {img:"assets/box/p03.jpg", en:"What are you doing on top of that box?", zh:"你站在那个箱子顶上做什么？", tag:"站在箱顶"},
+      {img:"assets/box/p04.jpg", en:"It's not a box!", zh:"它不是一个箱子！", tag:"插上旗子就是高山"},
+      {img:"assets/box/p05.jpg", en:"Why are you squirting a box?", zh:"你为什么朝箱子喷水？", tag:"拿水枪喷箱子"},
+      {img:"assets/box/p06.jpg", en:"I said, it's not a box.", zh:"我说过了，它不是一个箱子。", tag:"失火的大楼"},
+      {img:"assets/box/p07.jpg", en:"Now you're wearing a box?", zh:"你现在把箱子穿在身上了？", tag:"穿在身上"},
+      {img:"assets/box/p08.jpg", en:"This is not a box.", zh:"这不是一个箱子。", tag:"先进的机器服"},
+      {img:"assets/box/p09.jpg", en:"Are you still standing around in that box?", zh:"你还站在那个箱子里发呆吗？", tag:"又回到箱子里"},
+      {img:"assets/box/p10.jpg", en:"It's NOT NOT NOT NOT a box!", zh:"它真的不是、不是、不是、不是一个箱子！", tag:"海盗船 / 热气球 / 大象 / 游轮"},
+      {img:"assets/box/p11.jpg", en:"Well, what is it then?", zh:"好吧，那它现在是什么？", tag:"那它到底是什么？"},
+      {img:"assets/box/p12.jpg", en:"It's my Not-a-Box!", zh:"它是我的「神奇百变箱」！", tag:"神奇百变箱"},
+      {img:"assets/box/p13.jpg", en:"", zh:"无字页：火箭发射啦！小兔子乘着百变箱飞到外太空去旅行了，再见，亲爱的朋友！", tag:"飞向太空"}
+    ]
+  },
+  {
+    id:4, unit:1, lesson:"Lesson 7–8", cn:"看我跑", en:"See Me Run",
+    author:"Paul Meisel", lex:"80L", color:"linear-gradient(150deg,#CFEFB6,#5AAE60)",
+    emo:"🐕", emo2:"🏃", emo3:"🦴",
+    cover:"assets/covers/see-me-run.jpg",
+    blurb:"小狗挖呀、跑呀，遇上了一群小伙伴，泥巴里玩成一团，热闹极了！",
+    strategies:["sequence","cause"],
+    audio:{
+      src:"assets/see-me-run.mp4",
+      title:"《See Me Run》整本绘本朗读",
+      source:"微信公众号朗读视频",
+      duration:"1:15",
+      link:"https://mp.weixin.qq.com/s/btcj8dfBBqmaV9WOCjkO4w"
+    },
+    pagesSource:"小玥妈 . 亲子育儿",
+    pagesLink:"https://mp.weixin.qq.com/s/_YAPVwbMvi3rbdvm67_nfA",
+    pages:[
+      {img:"assets/seemerun/p01.jpg", en:"See Me Run", zh:"《看我跑》 · Paul Meisel", tag:"封面"},
+      {img:"assets/seemerun/p02.jpg", en:"", zh:"扉页：献给所有爱跑、爱挖、爱玩泥巴的小狗们。", tag:"扉页"},
+      {img:"assets/seemerun/p03.jpg", en:"See me run. I run and run.", zh:"看我跑。我跑呀跑。"},
+      {img:"assets/seemerun/p04.jpg", en:"See them come. They come and come.", zh:"看它们来了。它们来了来了。"},
+      {img:"assets/seemerun/p05.jpg", en:"", zh:"无字页：小狗在草地上撒欢打滚，树上还躲着看热闹的小伙伴。", tag:"跑呀跑"},
+      {img:"assets/seemerun/p06.jpg", en:"", zh:"无字页：一群狗狗追着跑过小河边，越聚越多。", tag:"都来了"},
+      {img:"assets/seemerun/p07.jpg", en:"Will they get me? No, no, no! We go and go.", zh:"它们能追上我吗？不不不！我们跑呀跑。"},
+      {img:"assets/seemerun/p08.jpg", en:"", zh:"无字页：大家挤成一团，跑得尘土飞扬。", tag:"追不上"},
+      {img:"assets/seemerun/p09.jpg", en:"Now I stop. What is this?", zh:"现在我停了下来。这是什么？"},
+      {img:"assets/seemerun/p10.jpg", en:"", zh:"无字页：哇，前面有一大片泥坑！", tag:"发现泥坑"},
+      {img:"assets/seemerun/p11.jpg", en:"It is mud. Splat-splat. Mud is fun.", zh:"是泥坑。啪嗒啪嗒。泥巴太好玩儿了。"},
+      {img:"assets/seemerun/p12.jpg", en:"We need a bath. Splash-splash. A bath is fun.", zh:"我们要洗个澡。哗啦哗啦。洗澡很好玩儿。"},
+      {img:"assets/seemerun/p13.jpg", en:"", zh:"无字页：狗狗们在水里扑腾，洗得干干净净。", tag:"洗澡啦"},
+      {img:"assets/seemerun/p14.jpg", en:"", zh:"无字页：洗完澡，大家围在一起，好像又发现了新玩意儿。", tag:"新发现"},
+      {img:"assets/seemerun/p15.jpg", en:"See me dig.", zh:"看我挖。"},
+      {img:"assets/seemerun/p16.jpg", en:"We all dig.", zh:"我们都在挖。"},
+      {img:"assets/seemerun/p17.jpg", en:"We dig and dig and dig and dig.", zh:"我们挖呀挖呀。"},
+      {img:"assets/seemerun/p18.jpg", en:"", zh:"无字页：泥土里挖出了一副好大的恐龙骨架！", tag:"大骨架"},
+      {img:"assets/seemerun/p19.jpg", en:"What is this?", zh:"这是什么？"},
+      {img:"assets/seemerun/p20.jpg", en:"It is big.", zh:"它超级大。"},
+      {img:"assets/seemerun/p21.jpg", en:"", zh:"无字页：骨架越来越长，狗狗们都看呆了。", tag:"好大呀"},
+      {img:"assets/seemerun/p22.jpg", en:"It is mad.", zh:"它生气了（它疯了）。"},
+      {img:"assets/seemerun/p23.jpg", en:"", zh:"无字页：恐龙骨架动起来了，快跑呀！", tag:"快跑"},
+      {img:"assets/seemerun/p24.jpg", en:"And now we run again!", zh:"现在我们又开始跑了！", tag:"再跑一次"}
+    ],
+    words:[
+      ["run","跑","🏃"],["come","来","👉"],["go","走","🚶"],["stop","停下","🛑"],
+      ["hug","抱抱","🤗"],["mud","泥巴","🟤"],["dig","挖土","🕳️"],["big","大的","🐘"],["mad","生气","😠"]
+    ],
+    sents:[
+      ["See me.","看看我。"],
+      ["I run / dig / come.","我跑 / 挖 / 来。","I run. I dig. I come."],
+      ["It is big / mad.","它很大 / 很生气。","It is big. It is mad."]
+    ]
+  },
+  {
+    id:5, unit:2, lesson:"Lesson 1–2", cn:"睡前 10 分钟", en:"10 Minutes Till Bedtime",
+    author:"Peggy Rathmann", lex:"NP", color:"linear-gradient(150deg,#DCC9F7,#8A68C9)",
+    emo:"⏰", emo2:"🐹", emo3:"🛏️",
+    cover:"assets/covers/10-minutes-till-bedtime.jpg",
+    blurb:"倒计时开始！一群小仓鼠涌进房间，睡前十分钟越来越热闹，也越来越困……",
+    strategies:["sequence"],
+    words:[
+      ["ten","十","🔟"],["minutes","分钟","⏰"],["bedtime","睡觉时间","🛏️"],["coming","来啦","🎺"],
+      ["almost","快了","⏳"],["countdown","倒计时","⏱️"],["one","一","1️⃣"],["two","二","2️⃣"],
+      ["three","三","3️⃣"],["four","四","4️⃣"],["five","五","5️⃣"],["six","六","6️⃣"],
+      ["seven","七","7️⃣"],["eight","八","8️⃣"]
+    ],
+    sents:[
+      ["__ minutes till bedtime.","还有 __ 分钟就睡觉啦。","Ten minutes till bedtime."],
+      ["They're coming!","他们来啦！"],
+      ["All aboard!","全都上车！"],
+      ["More coming — more!","还有更多，越来越多！","More coming, more!"]
+    ]
+  },
+  {
+    id:6, unit:2, lesson:"Lesson 3–4", cn:"哟！嗯？", en:"Yo! Yes?",
+    author:"Chris Raschka", lex:"BR40L", color:"linear-gradient(150deg,#FFE58C,#E9A21B)",
+    emo:"👋", emo2:"❓", emo3:"🤝",
+    cover:"assets/covers/yo-yes.jpg",
+    blurb:"全书只有最简单的几个词，两个陌生孩子一问一答，慢慢变成了好朋友。",
+    strategies:["connections"],
+    words:[
+      ["Yo","哟","👋","/jəʊ/"],["Yes","是的","✅","/jes/"],["hey","嘿","🙋","/heɪ/"],["who","谁","❓","/huː/"],
+      ["you","你","👉","/juː/"],["me","我","🧒","/miː/"],["what","什么","❔","/wɒt/"],["up","向上","⬆️","/ʌp/"],
+      ["not","不","🚫","/nɒt/"],["much","很多","➕","/mʌtʃ/"],["why","为什么","🤔","/waɪ/"],["well","好吧","😌","/wel/"],
+      ["friends","朋友","👫","/frendz/"],["look","看","👀","/lʊk/"]
+    ],
+    sents:[
+      ["What's up?","怎么啦？"],
+      ["Not much.","没什么。"],
+      ["No fun.","不好玩。"],
+      ["No friends.","没有朋友。"]
+    ],
+    audio:{
+      src:"assets/yo-yes.mp3",
+      title:"《Yo! Yes?》绘本朗读音频",
+      source:"蚂蚁英文阅读",
+      duration:"2:59",
+      link:"https://mp.weixin.qq.com/s/8G0Ku3Z4nGU8JcmjmOEbxg"
+    },
+    pages:[
+      {img:"assets/yoyes/p01.jpg", en:"Yo! Yes?", zh:"嘿！ / 干嘛？", tag:"第一声招呼"},
+      {img:"assets/yoyes/p02.jpg", en:"Hey! Who?", zh:"你好呀！ / 你在跟谁说话？", tag:"你在跟谁说话"},
+      {img:"assets/yoyes/p03.jpg", en:"You! Me?", zh:"当然是你了！ / 我？", tag:"是我吗"},
+      {img:"assets/yoyes/p04.jpg", en:"Yes, you. Oh.", zh:"没错，就是你 / 哦", tag:"就是你"},
+      {img:"assets/yoyes/p05.jpg", en:"What's up? Not much.", zh:"最近怎么样？ / 不太好", tag:"最近怎么样"},
+      {img:"assets/yoyes/p06.jpg", en:"Why? No fun.", zh:"为什么？ / 我不快乐", tag:"不开心"},
+      {img:"assets/yoyes/p07.jpg", en:"Oh? No friends.", zh:"嗯？ / 我没有朋友", tag:"没有朋友"},
+      {img:"assets/yoyes/p08.jpg", en:"Oh! Yes.", zh:"这样啊！ / 是的", tag:"这样啊"},
+      {img:"assets/yoyes/p09.jpg", en:"Look! Hmmm?", zh:"看！ / 嗯？", tag:"看这里"},
+      {img:"assets/yoyes/p10.jpg", en:"Me! You?", zh:"我！ / 你怎么了？", tag:"我呀"},
+      {img:"assets/yoyes/p11.jpg", en:"Yes, me! You!", zh:"没错，我不是一个现成的朋友吗！ / 你！", tag:"现成的朋友"},
+      {img:"assets/yoyes/p12.jpg", en:"Well? Well.", zh:"怎么样，你要当我朋友吗？ / 让我想想", tag:"想一想"},
+      {img:"assets/yoyes/p13.jpg", en:"Yes!", zh:"（疑问）嗯？ / 没问题！", tag:"答应啦"},
+      {img:"assets/yoyes/p14.jpg", en:"Yo! Yes!", zh:"耶！ / 耶！", tag:"一起欢呼"},
+      {img:"assets/yoyes/p15.jpg", en:"Yow!", zh:"哈哈！", tag:"成为好朋友啦"}
+    ]
+  },
+  {
+    id:7, unit:2, lesson:"Lesson 5–6", cn:"走吧，狗！走！", en:"Go, Dog. Go!",
+    author:"P.D. Eastman", lex:"240L", color:"linear-gradient(150deg,#BEE6F7,#3B9FD6)",
+    emo:"🐶", emo2:"🚗", emo3:"🎉",
+    cover:"assets/covers/go-dog-go.jpg",
+    blurb:"狗狗们轮滑、骑车、坐船、滑雪……想尽各种办法出发，去参加一场盛大的派对！",
+    strategies:["summarize"],
+    words:[
+      ["go","走","🐾"],["dogs","狗狗们","🐶"],["stop","停","🛑"],["light","灯","💡"],
+      ["red","红色","🔴"],["green","绿色","🟢"],["skates","轮滑鞋","⛸️"],["bikes","自行车","🚲"],
+      ["foot","脚","🦶"],["run","跑","🏃"],["skip","蹦跳","🤸"],["hike","远足","🥾"],
+      ["scooter","滑板车","🛴"],["skis","滑雪板","⛷️"],["tree","树","🌳"],["boat","小船","⛵"],
+      ["big","大的","🐘"],["top","顶端","🔝"],["ladder","梯子","🪜"],["party","派对","🎉"]
+    ],
+    sents:[
+      ["go on skates / go by bikes","穿轮滑去 / 骑自行车去","Go on skates. Go by bikes."],
+      ["go by foot / go by scooter","走路去 / 骑滑板车去","Go by foot. Go by scooter."],
+      ["go by boat / go by skis","坐船去 / 滑雪去","Go by boat. Go by skis."],
+      ["It's not too far.","不太远啦。"],
+      ["You're almost there!","你快到啦！"]
+    ]
+  },
+  {
+    id:8, unit:2, lesson:"Lesson 7–8", cn:"今天是星期一", en:"Today is Monday",
+    author:"Eric Carle", lex:"150L", color:"linear-gradient(150deg,#FFCBB2,#F07A55)",
+    emo:"🍦", emo2:"🐱", emo3:"📅",
+    cover:"assets/covers/today-is-monday.jpg",
+    blurb:"从周一到周日，每天都有一种好吃的！跟着小动物们把一周的食物唱出来。",
+    strategies:["visualize"],
+    words:[
+      ["today","今天","📅"],["Monday","星期一","1️⃣"],["Tuesday","星期二","2️⃣"],["Wednesday","星期三","3️⃣"],
+      ["Thursday","星期四","4️⃣"],["Friday","星期五","5️⃣"],["Saturday","星期六","6️⃣"],["Sunday","星期日","7️⃣"],
+      ["string beans","四季豆","🫛"],["spaghetti","意大利面","🍝"],["chicken","鸡肉","🍗"],
+      ["fresh fish","鲜鱼","🐟"],["ice cream","冰淇淋","🍦"],["hungry","饿了","😋"],["children","孩子们","🧒"]
+    ],
+    sents:[
+      ["Today is Monday.","今天是星期一。"],
+      ["Come and eat it up.","快来把它吃光光！"]
+    ]
+  }
+];
+
+/* ============================================================
+   状态 & 工具
+   ============================================================ */
+let unit = 1;
+let current = null;          // 当前书对象
+let readSet = new Set(JSON.parse(localStorage.getItem("enPB_read") || "[]"));
+let soundOn = true;
+let flashIdx = 0;
+let game = null;
+let readerGo = null;         // 电子绘本翻页（供键盘左右键调用）
+
+const $ = s => document.querySelector(s);
+const el = (tag, cls, html) => { const n=document.createElement(tag); if(cls) n.className=cls; if(html!==undefined) n.innerHTML=html; return n; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+
+function toast(msg){
+  const t=$("#toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._tm); t._tm=setTimeout(()=>t.classList.remove("show"),2200);
+}
+function saveRead(){ localStorage.setItem("enPB_read", JSON.stringify([...readSet])); }
+function updateProgress(){ $("#progressText").textContent = `${readSet.size} / ${BOOKS.length}`; }
+function speak(text, rate){
+  if(!soundOn){ toast("🔇 朗读已关闭，点右上角小喇叭打开"); return; }
+  if(!("speechSynthesis" in window)){ toast("当前浏览器不支持朗读，建议用 Chrome / Edge 打开"); return; }
+  const bgAudio=$("#bookAudio"); if(bgAudio && !bgAudio.paused) bgAudio.pause();
+  const say = String(text).replace(/\(colour\)/g,"red").replace(/__/g,"Ten")
+    .replace(/\.\.\./g,"").replace(/\//g," ").replace(/—/g,",").replace(/\s+/g," ").trim();
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(say);
+  u.lang="en-US"; u.rate = rate || .8; u.pitch=1.12; u.volume=1;
+  window.speechSynthesis.speak(u);
+}
+function cleanSay(s){
+  return String(s).replace(/\(colour\)/g,"red").replace(/__/g,"Ten").replace(/\.\.\./g,"")
+    .replace(/\//g," ").replace(/—/g,",").replace(/\s+/g," ").trim();
+}
+
+/* ============================================================
+   首页：书架
+   ============================================================ */
+function renderGrid(){
+  const grid=$("#bookGrid"); grid.innerHTML="";
+  BOOKS.filter(b=>b.unit===unit).forEach((b,i)=>{
+    const st=STRATEGIES[b.strategies[0]];
+    const card=el("button","book-card");
+    card.style.animationDelay=(i*0.07)+"s";
+    card.innerHTML=`
+      <div class="cover" style="background:${b.color}">
+        ${readSet.has(b.id)?'<span class="read-badge">⭐ 已读</span>':''}
+        <span class="lesson-tag">${b.lesson}</span>
+        ${b.cover
+          ? `<img class="cover-photo" src="${b.cover}" alt="${esc(b.en)} 绘本封面">`
+          : `<span class="emo3">${b.emo3}</span><span class="emo">${b.emo}</span><span class="emo2">${b.emo2}</span>`}
+        <div class="cover-title"${b.cover?' style="display:none"':''}>${esc(b.en)}</div>
+      </div>
+      <div class="book-info">
+        <div class="cn">${esc(b.cn)}</div>
+        <div class="en">${esc(b.en)}</div>
+        <div class="badges">
+          <span class="badge lex">📊 ${b.lex}</span>
+          <span class="badge str">🧠 ${b.strategies.map(k=>STRATEGIES[k].name.split(" · ")[1]).join(" / ")}</span>
+          <span class="badge">🔤 ${b.words.length} 词</span>
+          ${b.audio?'<span class="badge" style="background:#E8F4FB;color:#2C83B4">🎧 音频</span>':''}
+          ${b.pages?`<span class="badge" style="background:#FFF0DC;color:#B57A16">📖 ${b.pages.length} 页绘本</span>`:''}
+        </div>
+        <div class="go">打开绘本 <span>→</span></div>
+      </div>`;
+    card.addEventListener("click",()=>openBook(b.id));
+    grid.appendChild(card);
+  });
+}
+
+function setHash(v){ try{ history.replaceState(null,"",v||location.pathname); }catch(e){} }
+function stopMedia(){
+  const a=$("#bookAudio"); if(a) a.pause();
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  readerGo=null;
+}
+function showHome(){
+  stopMedia();
+  $("#detailView").classList.add("hidden");
+  $("#homeView").classList.remove("hidden");
+  setHash("");
+  renderGrid(); updateProgress();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ============================================================
+   详情页
+   ============================================================ */
+function openBook(id){
+  stopMedia();
+  current=BOOKS.find(b=>b.id===id);
+  $("#homeView").classList.add("hidden");
+  $("#detailView").classList.remove("hidden");
+  setHash("#book-"+id);
+  $("#crumb").textContent=`第${current.unit===1?"一":"二"}单元 / ${current.lesson} / ${current.en}`;
+  renderDetail();
+  window.scrollTo({top:0,behavior:"instant"});
+}
+
+function renderDetail(){
+  const b=current;
+  let secNo=0;                 // 板块自动编号：有音频/绘本的书会顺延
+  readerGo=null;
+  const hero=el("div","book-hero");
+  hero.innerHTML=`
+    <div class="hero-cover" style="background:${b.color}">
+      ${b.cover
+        ? `<img class="cover-photo" src="${b.cover}" alt="${esc(b.en)} 绘本封面">`
+        : `<span class="emo3">${b.emo3}</span><span class="emo">${b.emo}</span><span class="emo2">${b.emo2}</span>`}
+    </div>
+    <div>
+      <h2>${esc(b.cn)}</h2>
+      <div class="en-title">${esc(b.en)}</div>
+      <div class="author">✍️ ${esc(b.author)} &nbsp;·&nbsp; ${b.lesson}</div>
+      <div class="hero-badges">
+        <span class="badge lex">📊 蓝思值 ${b.lex}</span>
+        <span class="badge">🔤 ${b.words.length} 个重点词</span>
+        <span class="badge">💬 ${b.sents.length} 个句型</span>
+        ${b.audio?'<span class="badge" style="background:#E8F4FB;color:#2C83B4">🎧 含朗读音频</span>':''}
+        ${b.pages?`<span class="badge" style="background:#FFF0DC;color:#B57A16">📖 含 ${b.pages.length} 页电子绘本</span>`:''}
+        ${b.strategies.map(k=>`<span class="badge str">🧠 ${STRATEGIES[k].name.split(" · ")[1]}</span>`).join("")}
+      </div>
+      <div class="blurb">📖 ${esc(b.blurb)}</div>
+      <div class="hero-cta">
+        <button class="btn btn-primary btn-sm" id="readAllBtn">🔊 连读全部单词</button>
+        <button class="btn btn-ghost btn-sm" id="openFirstFlash">🃏 词汇大卡</button>
+      </div>
+    </div>`;
+  $("#detailBody").innerHTML="";
+  $("#detailBody").appendChild(hero);
+
+  /* --- 绘本朗读音频（配置了 audio 的绘本） --- */
+  if(b.audio){
+    const sa=el("div","section");
+    sa.innerHTML=`
+      <div class="sec-head"><div class="num">${++secNo}</div><h3>${b.cover?`<img class="sec-cover" src="${b.cover}" alt="">`:"🎧"} 听绘本音频</h3><div class="hint">整本朗读 ${b.audio.duration}</div></div>
+      <p class="sec-sub">先完整听一遍故事，再往下翻页一页一页读，孩子更容易跟上。</p>
+      <div class="audio-card">
+        <div class="audio-art">${b.cover?`<img src="${b.cover}" alt="${esc(b.en)} 封面" draggable="false">`:`<span style="font-size:56px">🎧</span>`}<span class="wave">♫ ♪ ♫</span></div>
+        <div>
+          <div class="audio-title">${esc(b.audio.title)}</div>
+          <div class="audio-meta">🎙️ ${esc(b.audio.source)} &nbsp;·&nbsp; ⏱️ ${b.audio.duration}</div>
+          <div class="audio-ctrl">
+            <button class="play-round" id="audioPlay" aria-label="播放">▶</button>
+            <input type="range" id="audioSeek" value="0" min="0" max="100" step="1" aria-label="播放进度">
+            <span class="audio-time" id="audioTime">0:00 / ${b.audio.duration}</span>
+          </div>
+          <audio id="bookAudio" preload="metadata" src="${b.audio.src}"></audio>
+        </div>
+      </div>
+      <div class="audio-tip">💡 播放音频时，点读单词会自动暂停音频，避免两个声音叠在一起。<br>资源来源：<a href="${b.audio.link}" target="_blank" rel="noopener">${esc(b.audio.source)} · 微信公众号原文 ↗</a>（仅供个人学习使用）</div>`;
+    $("#detailBody").appendChild(sa);
+    const audio=sa.querySelector("#bookAudio");
+    const playBtn=sa.querySelector("#audioPlay");
+    const seek=sa.querySelector("#audioSeek");
+    const timeEl=sa.querySelector("#audioTime");
+    const fmt=s=>{ const mm=Math.floor(s/60), ss=Math.floor(s%60); return mm+":"+String(ss).padStart(2,"0"); };
+    const refresh=()=>{
+      playBtn.textContent=audio.paused?"▶":"⏸";
+      playBtn.setAttribute("aria-label",audio.paused?"播放":"暂停");
+      const d=isFinite(audio.duration)?audio.duration:0;
+      timeEl.textContent=fmt(audio.currentTime||0)+" / "+(d?fmt(d):b.audio.duration);
+      seek.value=d?Math.round((audio.currentTime||0)/d*100):0;
+    };
+    playBtn.addEventListener("click",()=>{
+      if(audio.paused){
+        window.speechSynthesis && window.speechSynthesis.cancel();
+        playBtn.textContent="⏸";
+        audio.play().catch(()=>{ refresh(); toast("音频播放失败，请确认 assets 文件夹完整"); });
+      }else{ audio.pause(); refresh(); }
+    });
+    ["play","pause","timeupdate","loadedmetadata","ended"].forEach(ev=>audio.addEventListener(ev,refresh));
+    seek.addEventListener("input",()=>{
+      if(isFinite(audio.duration)&&audio.duration) audio.currentTime=audio.duration*Number(seek.value)/100;
+    });
+    refresh();
+  }
+
+  /* --- 电子绘本翻页器（配置了 pages 的绘本） --- */
+  if(b.pages){
+    let pageIdx=0;
+    const sp=el("div","section");
+    sp.innerHTML=`
+      <div class="sec-head"><div class="num">${++secNo}</div><h3>📖 电子绘本 · 一起翻页</h3><div class="hint">共 ${b.pages.length} 页 · 点句子可跟读</div></div>
+      <p class="sec-sub">图片来自绘本赏析，配好每页的英文原句和中文。翻到新的一页会自动读一遍，也可以用键盘 ← → 翻页。</p>
+      <div class="reader">
+        <div class="reader-stage">
+          <button class="reader-nav prev" id="rPrev" aria-label="上一页">‹</button>
+          <img id="pageImg" alt="绘本第 1 页">
+          <button class="reader-nav next" id="rNext" aria-label="下一页">›</button>
+        </div>
+        <div class="reader-caption">
+          <div class="reader-en" id="pageEn"></div>
+          <div class="reader-zh" id="pageZh"></div>
+          <button class="btn btn-blue btn-sm" id="pageSpeak">🔊 听这一页</button>
+        </div>
+        <div class="reader-bar">
+          <button id="pagePrev">← 上一页</button>
+          <div class="page-dots" id="pageDots"></div>
+          <span class="reader-idx" id="pageIdx"></span>
+          <button id="pageNext">下一页 →</button>
+        </div>
+        <div class="reader-note">图片与文字整理自 <a href="${b.pagesLink||(b.audio?b.audio.link:"#")}" target="_blank" rel="noopener">${esc(b.pagesSource||(b.audio?b.audio.source:"公众号"))} · 原文 ↗</a>，仅供个人学习使用</div>
+      </div>`;
+    $("#detailBody").appendChild(sp);
+    const img=sp.querySelector("#pageImg");
+    const enEl=sp.querySelector("#pageEn");
+    const zhEl=sp.querySelector("#pageZh");
+    const speakBtn=sp.querySelector("#pageSpeak");
+    const idxEl=sp.querySelector("#pageIdx");
+    const dots=sp.querySelector("#pageDots");
+    b.pages.forEach((_,i)=>{
+      const d=document.createElement("i");
+      d.title="第 "+(i+1)+" 页";
+      d.addEventListener("click",()=>go(i,true));
+      dots.appendChild(d);
+    });
+    function go(i,autoSpeak){
+      pageIdx=(i+b.pages.length)%b.pages.length;
+      const p=b.pages[pageIdx];
+      img.src=p.img;
+      img.alt="绘本第 "+(pageIdx+1)+" 页";
+      enEl.textContent=p.en||"这一页没有文字，看看图上发生了什么？";
+      enEl.classList.toggle("none",!p.en);
+      zhEl.textContent=p.zh||"";
+      speakBtn.classList.toggle("hidden",!p.en);
+      idxEl.textContent=(pageIdx+1)+" / "+b.pages.length+(p.tag?" · "+p.tag:"");
+      [...dots.children].forEach((d,k)=>d.classList.toggle("on",k===pageIdx));
+      if(autoSpeak&&p.en) speak(p.en,.82);
+    }
+    sp.querySelector("#rPrev").addEventListener("click",()=>go(pageIdx-1,true));
+    sp.querySelector("#rNext").addEventListener("click",()=>go(pageIdx+1,true));
+    sp.querySelector("#pagePrev").addEventListener("click",()=>go(pageIdx-1,true));
+    sp.querySelector("#pageNext").addEventListener("click",()=>go(pageIdx+1,true));
+    speakBtn.addEventListener("click",()=>{ const p=b.pages[pageIdx]; if(p.en) speak(p.en,.82); });
+    go(0,false);
+    readerGo=d=>go(pageIdx+d,true);
+  }
+
+  /* --- 重点词汇 --- */
+  const s1=el("div","section");
+  s1.innerHTML=`
+    <div class="sec-head"><div class="num">${++secNo}</div><h3>重点词汇</h3><div class="hint">👆 点单词卡：听发音 + 看大卡</div></div>
+    <p class="sec-sub">共 ${b.words.length} 个词，都可以点读${b.words[0][3]?"，还标好了音标":""}。大卡模式适合投屏给孩子看。</p>
+    <div class="word-grid" id="wordGrid"></div>`;
+  $("#detailBody").appendChild(s1);
+  const wg=s1.querySelector("#wordGrid");
+  b.words.forEach((w,i)=>{
+    const c=el("button","word-card");
+    c.innerHTML=`<span class="spk">🔊</span><span class="we">${wicon(w[2])}</span><span class="ww">${esc(w[0])}</span><span class="wz">${esc(w[1])}</span>${w[3]?`<span class="wph">${esc(w[3])}</span>`:""}`;
+    c.addEventListener("click",()=>{
+      speak(w[0]);
+      c.classList.add("playing"); setTimeout(()=>c.classList.remove("playing"),600);
+      openFlash(i);
+    });
+    wg.appendChild(c);
+  });
+
+  /* --- 句型 --- */
+  const s2=el("div","section");
+  s2.innerHTML=`
+    <div class="sec-head"><div class="num">${++secNo}</div><h3>句型园地</h3><div class="hint">👆 点句子听一听</div></div>
+    <p class="sec-sub">这些是书里反复出现的句子，读熟了就能跟着"说"整本书。</p>
+    <div class="sent-grid" id="sentGrid"></div>`;
+  $("#detailBody").appendChild(s2);
+  const sg=s2.querySelector("#sentGrid");
+  b.sents.forEach(s=>{
+    const c=el("button","sent-card");
+    c.innerHTML=`<span class="ico">💬</span><div><div class="en">${esc(s[0])}</div><div class="zh">${esc(s[1])}</div></div>`;
+    c.addEventListener("click",()=>{ speak(cleanSay(s[2]||s[0])); c.style.transform="scale(1.03)"; setTimeout(()=>c.style.transform="",250); });
+    sg.appendChild(c);
+  });
+
+  /* --- 阅读策略 --- */
+  const s3=el("div","section");
+  s3.innerHTML=`<div class="sec-head"><div class="num">${++secNo}</div><h3>阅读策略及技巧</h3></div>
+    <p class="sec-sub">读完故事，试着用这个小方法和孩子聊一聊。</p>
+    <div id="strategyBox"></div>`;
+  $("#detailBody").appendChild(s3);
+  const box=s3.querySelector("#strategyBox");
+  b.strategies.forEach(k=>{
+    const st=STRATEGIES[k];
+    const labels=st.arrow?["先","再","最后"]:["","",""];
+    const visuals=st.icon.map((ic,i)=>`${i>0?`<span class="arrow">${st.arrow?"➡️":"·"}</span>`:""}<span class="bubble">${ic}<small>${labels[i]||""}</small></span>`).join("");
+    const d=el("div","strategy");
+    d.style.marginBottom="14px";
+    d.innerHTML=`
+      <div class="str-visual">${visuals}</div>
+      <div>
+        <h4>🧠 ${st.name.split(" · ")[1]}</h4>
+        <div class="sname">${st.name}</div>
+        <p class="exp">${st.exp}</p>
+        <div class="ask"><b>亲子可以这样问：</b>${st.ask}</div>
+      </div>`;
+    box.appendChild(d);
+  });
+
+  /* --- 小游戏 --- */
+  const s4=el("div","section");
+  s4.innerHTML=`
+    <div class="sec-head"><div class="num">${++secNo}</div><h3>🎮 听音选词</h3><div class="hint">听一听，选出听到的单词</div></div>
+    <p class="sec-sub">5 道小题，从这本书的词汇里出题。答对集一颗星星！</p>
+    <div class="game" id="gameBox"></div>`;
+  $("#detailBody").appendChild(s4);
+  renderGameIntro();
+
+  /* --- 底部 nav --- */
+  const nav=el("div","bottom-nav");
+  const ids=BOOKS.map(x=>x.id), idx=ids.indexOf(b.id);
+  nav.innerHTML=`
+    <button class="btn btn-ghost btn-sm" id="prevBook">← 上一本</button>
+    <button class="read-toggle ${readSet.has(b.id)?"done":""}" id="readToggle">${readSet.has(b.id)?"⭐ 已读完成，点此取消":"☆ 标记已读，攒一颗星"}</button>
+    <button class="btn btn-ghost btn-sm" id="nextBook">下一本 →</button>`;
+  $("#detailBody").appendChild(nav);
+
+  hero.querySelector("#readAllBtn").addEventListener("click",()=>{
+    if(!soundOn){ toast("🔇 朗读已关闭，点右上角小喇叭打开"); return; }
+    if(!("speechSynthesis" in window)){ toast("当前浏览器不支持朗读"); return; }
+    window.speechSynthesis.cancel();
+    b.words.forEach((w,i)=>{
+      const u=new SpeechSynthesisUtterance(w[0]); u.lang="en-US"; u.rate=.72; u.pitch=1.12;
+      window.speechSynthesis.speak(u);
+    });
+    toast(`🔊 开始连读 ${b.words.length} 个单词`);
+  });
+  hero.querySelector("#openFirstFlash").addEventListener("click",()=>openFlash(0));
+  nav.querySelector("#prevBook").addEventListener("click",()=>openBook(ids[(idx-1+ids.length)%ids.length]));
+  nav.querySelector("#nextBook").addEventListener("click",()=>openBook(ids[(idx+1)%ids.length]));
+  nav.querySelector("#readToggle").addEventListener("click",()=>{
+    const btn=nav.querySelector("#readToggle");
+    if(readSet.has(b.id)){
+      readSet.delete(b.id); toast("已取消已读标记");
+      btn.classList.remove("done"); btn.textContent="☆ 标记已读，攒一颗星";
+    }else{
+      readSet.add(b.id); toast("⭐ 真棒！又读完一本");
+      btn.classList.add("done"); btn.textContent="⭐ 已读完成，点此取消";
+    }
+    saveRead(); updateProgress();
+  });
+}
+
+/* ============================================================
+   词汇大卡
+   ============================================================ */
+function openFlash(i){
+  flashIdx=i; renderFlash();
+  $("#flashOverlay").classList.remove("hidden");
+}
+function renderFlash(){
+  const w=current.words[flashIdx];
+  $("#flashEmo").innerHTML=wicon(w[2]);
+  $("#flashWord").textContent=w[0];
+  $("#flashZh").textContent=w[1];
+  const ph=$("#flashPh"); ph.textContent=w[3]||""; ph.classList.toggle("hidden",!w[3]);
+  $("#flashIdx").textContent=`${flashIdx+1} / ${current.words.length}`;
+  speak(w[0]);
+}
+function closeFlash(){ $("#flashOverlay").classList.add("hidden"); window.speechSynthesis && window.speechSynthesis.cancel(); }
+function moveFlash(d){
+  flashIdx=(flashIdx+d+current.words.length)%current.words.length;
+  renderFlash();
+}
+
+/* ============================================================
+   听音选词小游戏
+   ============================================================ */
+function shuffle(a){ const r=[...a]; for(let i=r.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [r[i],r[j]]=[r[j],r[i]]; } return r; }
+function renderGameIntro(){
+  const g=$("#gameBox");
+  g.innerHTML=`
+    <div class="g-emo">🎧</div>
+    <div class="g-title">准备好了吗？</div>
+    <div class="g-sub">点击喇叭听单词，再从 4 个选项里选出它</div>
+    <button class="btn btn-blue" id="gameStart">开始游戏 🎮</button>`;
+  g.querySelector("#gameStart").addEventListener("click",startGame);
+}
+function startGame(){
+  const pool=shuffle(current.words);
+  const qs=pool.slice(0,Math.min(5,pool.length)).map(w=>{
+    const wrong=shuffle(current.words.filter(x=>x[0]!==w[0])).slice(0,3);
+    return {word:w, opts:shuffle([w,...wrong])};
+  });
+  game={qs,idx:0,score:0,locked:false};
+  nextQuestion();
+}
+function nextQuestion(){
+  const g=$("#gameBox");
+  if(game.idx>=game.qs.length){ return endGame(); }
+  const q=game.qs[game.idx]; game.locked=false;
+  const stars=game.qs.map((_,i)=> i<game.score?"⭐":(i<game.idx?"☆":"·")).join(" ");
+  g.innerHTML=`
+    <div class="g-bar">${stars}</div>
+    <div class="g-title">第 ${game.idx+1} / ${game.qs.length} 题</div>
+    <div class="g-emo">${wicon(q.word[2])}</div>
+    <div class="g-sub">听一听，这是哪个单词？</div>
+    <button class="play-big pulse" id="gPlay" aria-label="播放读音">🔊</button>
+    <div class="opts" id="gOpts"></div>
+    <div class="g-feedback" id="gFeed"></div>`;
+  g.querySelector("#gPlay").addEventListener("click",()=>speak(q.word[0],.75));
+  const opts=g.querySelector("#gOpts");
+  q.opts.forEach(o=>{
+    const btn=el("button","opt",esc(o[0]));
+    btn.addEventListener("click",()=>chooseAnswer(btn,o,q));
+    opts.appendChild(btn);
+  });
+  setTimeout(()=>speak(q.word[0],.75),350);
+}
+function chooseAnswer(btn,o,q){
+  if(game.locked) return;
+  const feed=$("#gFeed");
+  if(o[0]===q.word[0]){
+    game.locked=true; btn.classList.add("right"); game.score++;
+    feed.textContent="🎉 答对啦！+1 颗星";
+    feed.style.color="#2E8240";
+    speak(q.word[0],.85);
+    setTimeout(()=>{ game.idx++; nextQuestion(); },1100);
+  }else{
+    btn.classList.add("wrong");
+    feed.textContent="再听一次，试试别的～";
+    feed.style.color="#C25050";
+    setTimeout(()=>btn.classList.remove("wrong"),450);
+    speak(q.word[0],.7);
+  }
+}
+function endGame(){
+  const g=$("#gameBox");
+  const s=game.score, total=game.qs.length;
+  const msg = s===total?"满分！太厉害啦 🏆" : s>=total-1?"很棒，就差一点点 ✨" : "再来一次，一定更棒 💪";
+  g.innerHTML=`
+    <div class="g-emo">${s===total?"🏆":"🌟"}</div>
+    <div class="g-title">游戏结束！</div>
+    <div class="g-result"><span class="big">${"⭐".repeat(s)}${"☆".repeat(total-s)}</span>答对 ${s} / ${total} 题<br>${msg}</div>
+    <div style="margin-top:22px"><button class="btn btn-primary" id="gameAgain">🔁 再来一次</button></div>`;
+  g.querySelector("#gameAgain").addEventListener("click",startGame);
+}
+
+/* ============================================================
+   事件绑定
+   ============================================================ */
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  t.classList.add("active"); unit=Number(t.dataset.unit); renderGrid();
+}));
+$("#startBtn").addEventListener("click",()=>openBook(BOOKS.find(b=>b.unit===unit).id));
+$("#randomBtn").addEventListener("click",()=>{
+  const b=BOOKS[Math.floor(Math.random()*BOOKS.length)];
+  unit=b.unit;
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",Number(x.dataset.unit)===b.unit));
+  openBook(b.id);
+});
+$("#backBtn").addEventListener("click",()=>{ window.speechSynthesis && window.speechSynthesis.cancel(); showHome(); });
+$("#flashClose").addEventListener("click",closeFlash);
+$("#flashCloseBtn").addEventListener("click",closeFlash);
+$("#flashSpeak").addEventListener("click",()=>speak(current.words[flashIdx][0]));
+$("#flashPrev").addEventListener("click",()=>moveFlash(-1));
+$("#flashNext").addEventListener("click",()=>moveFlash(1));
+$("#flashOverlay").addEventListener("click",e=>{ if(e.target.id==="flashOverlay") closeFlash(); });
+$("#soundBtn").addEventListener("click",()=>{
+  soundOn=!soundOn;
+  $("#soundBtn").textContent=soundOn?"🔊":"🔇";
+  $("#soundBtn").classList.toggle("off",!soundOn);
+  if(!soundOn) window.speechSynthesis && window.speechSynthesis.cancel();
+  toast(soundOn?"🔊 朗读已开启":"🔇 朗读已关闭");
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    if(!$("#flashOverlay").classList.contains("hidden")) closeFlash();
+    else if(!$("#detailView").classList.contains("hidden")) showHome();
+  }
+  if(!$("#flashOverlay").classList.contains("hidden")){
+    if(e.key==="ArrowLeft") moveFlash(-1);
+    if(e.key==="ArrowRight") moveFlash(1);
+  }else if(!$("#detailView").classList.contains("hidden") && readerGo){
+    if(e.key==="ArrowLeft") readerGo(-1);
+    if(e.key==="ArrowRight") readerGo(1);
+  }
+});
+
+/* init —— 支持用 #book-3 之类的链接直达某本绘本 */
+renderGrid(); updateProgress();
+(function(){
+  const m=location.hash.match(/book-(\d+)/);
+  if(m && BOOKS.some(b=>b.id===Number(m[1]))) openBook(Number(m[1]));
+})();
+</script>
+</body>
+</html>
